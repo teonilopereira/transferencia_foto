@@ -229,7 +229,7 @@ public sealed class WifiReceiver : IDisposable
             return (200, "{\"ok\":true,\"skipped\":true}");
         }
 
-        var part = target + ".part";
+        var part = target + TempFiles.Suffix;
         try
         {
             long written = 0;

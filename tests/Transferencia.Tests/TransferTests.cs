@@ -64,7 +64,7 @@ public sealed class TransferTests : IDisposable
         Assert.Empty(r.Failed);
         Assert.Equal(5000, new FileInfo(Path.Combine(_dest, "c.mp4")).Length);
         Assert.True(File.Exists(Path.Combine(_phone, "DCIM", "Camera", "c.mp4")));
-        Assert.Empty(Directory.GetFiles(_dest, "*.part"));
+        Assert.Empty(Directory.GetFiles(_dest, "*" + TempFiles.Suffix));
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class TransferTests : IDisposable
 
         Assert.Equal(2, r.Copied);
         Assert.Equal("a.jpg", Assert.Single(r.Failed).Name);
-        Assert.Empty(Directory.GetFiles(_dest, "*.part"));
+        Assert.Empty(Directory.GetFiles(_dest, "*" + TempFiles.Suffix));
     }
 
     [Fact]
