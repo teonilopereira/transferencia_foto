@@ -34,6 +34,14 @@ li .ok{color:var(--ok)}li .bad{color:var(--bad)}li .mut{color:var(--mut)}
 .tips{color:var(--mut);font-size:14px;margin-top:22px;line-height:1.6}
 .tips b{color:var(--text)}
 .err{color:var(--bad);margin-top:12px;font-size:14px}
+h2{font-size:20px;letter-spacing:-.3px;margin:30px 0 4px}
+.shared{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.sh{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px}
+.sh img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#000;-webkit-touch-callout:default}
+.sh .vid{display:grid;place-items:center;aspect-ratio:1;background:#000;color:var(--mut);font-size:30px}
+.sh .nm{padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh a{display:block;padding:4px 8px 8px;color:var(--acc2);text-decoration:none;font-weight:600}
+.none{color:var(--mut);font-size:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -54,11 +62,21 @@ li .ok{color:var(--ok)}li .bad{color:var(--bad)}li .mut{color:var(--mut)}
 
   <div class="tips">
     <b>Mientras se envía, dejá esta página abierta y el iPhone desbloqueado.</b> Si se bloquea la pantalla o cambiás de app, el envío se pausa; al volver, tocá de nuevo «Elegir fotos y videos»: lo que ya llegó no se vuelve a copiar.<br><br>
-    El iPhone suele mandar las fotos HEIC convertidas a JPG. Las fotos que están solo en iCloud se descargan al elegirlas, así que pueden tardar un poco más.
+    Podés elegir fotos y videos juntos. El iPhone suele mandar las fotos HEIC convertidas a JPG. Las que están solo en iCloud se descargan al elegirlas, así que pueden tardar un poco más.<br><br>
+    <b>Live Photos:</b> se envía la foto. Para pasar también el movimiento, en Fotos abrí la Live Photo, tocá Compartir › «Guardar como video» y después elegí ese video acá.
+  </div>
+
+  <h2>De la computadora al iPhone</h2>
+  <p class="sub" style="margin:0">Lo que elijas en la computadora con «Mandar al teléfono» aparece acá.</p>
+  <div class="shared" id="shared"></div>
+  <div class="none" id="none">Todavía no hay archivos para bajar.</div>
+  <div class="tips" id="dlTips" hidden>
+    <b>Fotos:</b> mantené apretada la foto y tocá «Agregar a Fotos».<br>
+    <b>Videos:</b> tocá «Bajar»; quedan en Archivos › Descargas. Desde ahí, Compartir › «Guardar video» los pasa a Fotos.
   </div>
 </div>
 <script>
-const TOKEN='{{TOKEN}}';
+const BASE='{{BASE}}';
 const $=id=>document.getElementById(id);
 const fmt=b=>b>=1073741824?(b/1073741824).toFixed(1).replace('.',',')+' GB':b>=1048576?Math.round(b/1048576)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -68,7 +86,7 @@ function send(file,onProgress){
   return new Promise(resolve=>{
     const x=new XMLHttpRequest();
     const q='name='+encodeURIComponent(file.name||'foto.jpg')+'&mtime='+(file.lastModified||0);
-    x.open('POST','/'+TOKEN+'/upload?'+q);
+    x.open('POST',BASE+'/upload?'+q);
     x.upload.onprogress=e=>onProgress(e.loaded);
     x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch{}resolve({ok:x.status===200&&r.ok,skipped:!!r.skipped,error:r.error||('Error '+x.status)})};
     x.onerror=()=>resolve({ok:false,net:true,error:'Se cortó la conexión con la computadora'});
@@ -105,6 +123,26 @@ $('pick').onchange=async e=>{
   $('title').className=bad?'':'done';
   busy=false;$('pickLbl').classList.remove('off');
 };
+
+/* ---------- de la computadora al teléfono ---------- */
+let sharedKey='';
+async function loadShared(){
+  try{
+    const r=await fetch(BASE+'/files',{cache:'no-store'});
+    const j=await r.json();
+    if(!j.ok)return;
+    const key=j.files.map(f=>f.id).join(',');
+    if(key===sharedKey)return;
+    sharedKey=key;
+    $('none').hidden=j.files.length>0;$('dlTips').hidden=!j.files.length;
+    $('shared').innerHTML=j.files.map(f=>{
+      const url=BASE+'/dl/'+encodeURIComponent(f.id);
+      const pic=f.kind==='photo'?`<img src="${esc(url)}?inline=1" alt="${esc(f.name)}" loading="lazy">`:'<div class="vid">▶</div>';
+      return `<div class="sh">${pic}<div class="nm">${esc(f.name)}</div><a href="${esc(url)}" download="${esc(f.name)}">Bajar · ${fmt(f.bytes)}</a></div>`;
+    }).join('');
+  }catch{}
+}
+loadShared();setInterval(loadShared,3000);
 </script>
 </body>
 </html>

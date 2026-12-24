@@ -16,6 +16,12 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      # Firma opcional del .exe: cargá estos dos "secrets" en Settings › Secrets and variables › Actions.
+      # WINDOWS_CERT_PFX_BASE64 = el certificado .pfx en base64; WINDOWS_CERT_PASSWORD = su contraseña.
+      # Si no están, todo se compila igual, sin firmar.
+      WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+      WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,9 +39,23 @@ jobs:
             choco install innosetup -y --no-progress
           }
 
+      - name: Preparar el certificado de firma (si está cargado)
+        if: env.WINDOWS_CERT_PFX_BASE64 != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'firma.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
+          "SIGN_PFX_PATH=$pfx" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "SIGN_PFX_PASSWORD=$env:WINDOWS_CERT_PASSWORD" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       - name: Generar Transferencia.exe e instalador
         shell: pwsh
         run: ./installer/build.ps1
+
+      - name: Borrar el certificado
+        if: always() && env.WINDOWS_CERT_PFX_BASE64 != ''
+        shell: pwsh
+        run: Remove-Item (Join-Path $env:RUNNER_TEMP 'firma.pfx') -ErrorAction SilentlyContinue
 
       - name: Subir el ejecutable portable
         uses: actions/upload-artifact@v4

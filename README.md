@@ -3,7 +3,7 @@
 App de Windows para pasar fotos y videos del teléfono a la computadora. Funciona con **Android** e **iPhone**, de dos maneras:
 
 - **Por cable USB:** ves las carpetas del teléfono, elegís qué copiar (o mover) y la app lo pasa a la carpeta que quieras, sin pisar nada y verificando cada archivo.
-- **Por Wi‑Fi (ideal para iPhone):** la computadora muestra un código QR, lo escaneás con el iPhone y mandás las fotos desde Safari. No hace falta cable ni instalar nada en el iPhone.
+- **Por Wi‑Fi (ideal para iPhone):** la computadora muestra un código QR, lo escaneás con el iPhone y mandás fotos y videos desde Safari. También sirve al revés: elegís fotos en la PC y las bajás al iPhone. No hace falta cable ni instalar nada en el iPhone.
 
 ## Descargar el ejecutable
 
@@ -14,7 +14,7 @@ En GitHub, entrá a la pestaña **Actions**, abrí la última ejecución de «Co
 
 Cuando se publique una versión con etiqueta (por ejemplo `v1.1.0`), los dos archivos también quedan en la sección **Releases** del repositorio.
 
-> La primera vez, Windows puede mostrar «Windows protegió su PC» porque el programa no está firmado. Tocá «Más información» y después «Ejecutar de todas formas».
+> Mientras el programa no esté firmado (ver [Firma del ejecutable](#firma-del-ejecutable)), Windows puede mostrar «Windows protegió su PC». Tocá «Más información» y después «Ejecutar de todas formas».
 
 **Requisitos:** Windows 10 u 11 de 64 bits y el componente «Microsoft Edge WebView2 Runtime» (Windows 11 ya lo trae; en Windows 10 la app avisa si falta).
 
@@ -25,15 +25,22 @@ Cuando se publique una versión con etiqueta (por ejemplo `v1.1.0`), los dos arc
 1. Abrí la app en la computadora y tocá **Recibir por Wi‑Fi** en el menú de la izquierda (o el botón «¿Sin cable o el iPhone no aparece?»).
 2. Si Windows pregunta si permitís el acceso a la red, elegí **Permitir** en redes privadas.
 3. Con el iPhone conectado a la **misma red Wi‑Fi**, abrí la Cámara y apuntá al código QR. También podés escribir en Safari la dirección que aparece debajo del código.
-4. En el iPhone tocá **Elegir fotos y videos**, marcá las que quieras y tocá **Agregar**.
+4. En el iPhone tocá **Elegir fotos y videos**, marcá fotos, videos o Live Photos y tocá **Agregar**.
 5. Dejá la página abierta y el iPhone desbloqueado hasta que diga «¡Listo!». Las fotos quedan en `Recibidas por Wi-Fi`, dentro de la carpeta de destino.
 
 Detalles útiles:
 
 - Si se corta (por ejemplo, se bloqueó la pantalla), volvé a elegir las mismas fotos: las que ya llegaron se omiten.
-- Solo puede mandar archivos quien tenga la dirección completa: lleva una clave que cambia cada vez que activás la recepción.
+- **Seguridad:** cada código QR sirve para **un solo teléfono**. Cuando el iPhone lo abre, lo cambia por una clave propia y la app muestra enseguida un código nuevo (por si querés conectar otro teléfono). Aunque alguien haya visto o copiado el código usado, ya no le sirve para mandar ni bajar archivos. Con **Nuevo código** invalidás el que está en pantalla.
+- **Videos y Live Photos:** los videos se mandan igual que las fotos. De una Live Photo, Safari manda la foto; para pasar también el movimiento, en Fotos abrí la Live Photo, tocá Compartir › **Guardar como video** y mandá ese video.
 - Si el iPhone no abre la página, revisá que la computadora y el iPhone estén en la misma red y que no sea una red de invitados (esas suelen aislar los equipos). Si aparecen varias direcciones, probá con la otra.
 - Para apagar la recepción, tocá **Dejar de recibir**.
+
+### De la computadora al iPhone
+
+1. En **Recibir por Wi‑Fi**, tocá **Mandar al teléfono…** y elegí fotos o videos de la PC.
+2. En la página que tenés abierta en el iPhone aparecen en «De la computadora al iPhone» (se actualiza sola).
+3. **Fotos:** mantené apretada la foto y tocá **Agregar a Fotos**. **Videos:** tocá **Bajar**; quedan en Archivos › Descargas, y desde ahí Compartir › **Guardar video** los pasa a Fotos.
 
 ### Opción 2: por cable
 
@@ -53,6 +60,24 @@ El iPhone guarda las fotos en formato HEIC, que Windows no siempre puede abrir. 
 3. En la app, elegí carpetas o fotos, tocá **Copiar** o **Cortar** y después **Pegar en destino**.
 
 La opción por Wi‑Fi también funciona desde el navegador de Android.
+
+## Firma del ejecutable
+
+Windows muestra «Windows protegió su PC» (SmartScreen) con los programas que no están firmados digitalmente. No es un error: hasta que se firme, se abre con «Más información» › «Ejecutar de todas formas».
+
+Para que no aparezca hace falta un **certificado de firma de código**, que tiene costo. Algunas opciones:
+
+- **Certificado de una autoridad certificadora** (por ejemplo DigiCert, Sectigo o SSL.com), de tipo OV o EV. Con OV el aviso puede seguir apareciendo hasta que el programa junta reputación; EV lo quita antes.
+- **Azure Trusted Signing** (servicio de Microsoft con suscripción mensual).
+- **SignPath Foundation**, que firma gratis algunos proyectos de código abierto si cumplen sus requisitos.
+
+El proyecto ya está preparado: si cargás el certificado en GitHub, cada compilación firma el `.exe` y el instalador solo.
+
+1. Exportá el certificado como archivo `.pfx` con contraseña.
+2. Convertilo a texto base64 (en PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.pfx")) | Set-Clipboard`).
+3. En GitHub, en **Settings › Secrets and variables › Actions**, creá dos secrets: `WINDOWS_CERT_PFX_BASE64` (el texto) y `WINDOWS_CERT_PASSWORD` (la contraseña).
+
+Para firmar en tu PC: definí `SIGN_PFX_PATH` y `SIGN_PFX_PASSWORD` antes de correr `installer\build.ps1`. Sin esas variables, todo se compila igual, sin firmar.
 
 ## Compilar desde el código
 

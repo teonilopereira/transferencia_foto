@@ -17,6 +17,8 @@ public sealed class AppController : IDisposable
     private readonly IDeviceAdapter _device;
     private readonly Action<object> _send;
     private readonly Func<string, string?> _pickFolder;
+    private readonly Func<string[]> _pickFiles;
+    private List<string> _sharedPaths = [];
     private readonly ScanService _scan;
     private readonly TransferService _transfer;
     private readonly CancellationTokenSource _life = new();
@@ -31,11 +33,14 @@ public sealed class AppController : IDisposable
 
     public ThumbnailService Thumbs { get; }
 
-    public AppController(IDeviceAdapter device, Action<object> send, Func<string, string?> pickFolder)
+    /// <param name="pickFiles">Diálogo para elegir fotos de la PC que se mandan al teléfono.</param>
+    public AppController(IDeviceAdapter device, Action<object> send, Func<string, string?> pickFolder,
+        Func<string[]>? pickFiles = null)
     {
         _device = device;
         _send = send;
         _pickFolder = pickFolder;
+        _pickFiles = pickFiles ?? (() => []);
         _scan = new ScanService(device);
         _transfer = new TransferService(device);
         Thumbs = new ThumbnailService(device);
@@ -66,6 +71,19 @@ public sealed class AppController : IDisposable
                     break;
                 case "wifiStop":
                     StopWifi();
+                    break;
+                case "wifiNewCode":
+                    lock (_wifiLock) _wifi?.NewPairingCode();
+                    SendWifi();
+                    break;
+                case "wifiShare":
+                    var chosen = _pickFiles();
+                    if (chosen.Length > 0) ShareFiles(_sharedPaths.Concat(chosen).ToList());
+                    break;
+                case "wifiUnshare":
+                    ShareFiles(root.TryGetProperty("path", out var one) && one.GetString() is { } gone
+                        ? _sharedPaths.Where(x => !x.Equals(gone, StringComparison.OrdinalIgnoreCase)).ToList()
+                        : []);
                     break;
                 case "rescan":
                     if (_state.Status == DeviceStatus.Connected && !_transferring) StartScan();
@@ -292,7 +310,8 @@ public sealed class AppController : IDisposable
             if (_wifi == null)
             {
                 var page = Path.Combine(UiFiles.Folder, "telefono.html");
-                var rx = new WifiReceiver(() => WifiFolder, () => File.ReadAllText(page), OnWifiFile);
+                var rx = new WifiReceiver(() => WifiFolder, () => File.ReadAllText(page), OnWifiFile, _ => SendWifi());
+                rx.SetShared(_sharedPaths);
                 try { rx.Start(); }
                 catch (Exception ex)
                 {
@@ -316,9 +335,31 @@ public sealed class AppController : IDisposable
     {
         WifiReceiver? rx;
         lock (_wifiLock) rx = _wifi;
-        if (rx == null) { _send(new { type = "wifi", on = false }); return; }
+        var shared = (rx?.Shared.Select(f => f.Path) ?? _sharedPaths)
+            .Select(p => new { path = p, name = Path.GetFileName(p), bytes = SafeLength(p) }).ToArray();
+        if (rx == null) { _send(new { type = "wifi", on = false, shared }); return; }
         var urls = rx.Urls();
-        _send(new { type = "wifi", on = true, url = urls[0], urls, qr = QrDataUrl(urls[0]), folder = WifiFolder });
+        _send(new
+        {
+            type = "wifi", on = true, url = urls[0], urls, qr = QrDataUrl(urls[0]), folder = WifiFolder,
+            paired = rx.PairedCount, shared
+        });
+    }
+
+    private void ShareFiles(List<string> paths)
+    {
+        lock (_wifiLock)
+        {
+            if (_wifi != null) _sharedPaths = _wifi.SetShared(paths).Select(f => f.Path).ToList();
+            else _sharedPaths = paths.Where(p => File.Exists(p) && MediaTypes.KindOf(p) != null)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        SendWifi();
+    }
+
+    private static long SafeLength(string path)
+    {
+        try { return new FileInfo(path).Length; } catch { return 0; }
     }
 
     private void OnWifiFile(ReceivedFile f)

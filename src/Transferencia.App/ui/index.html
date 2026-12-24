@@ -176,6 +176,8 @@ section::-webkit-scrollbar{width:10px}section::-webkit-scrollbar-thumb{backgroun
 .opt{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;cursor:pointer}
 .opt input{accent-color:var(--acc);width:15px;height:15px;cursor:pointer}
 .gwifi{margin-top:16px;width:100%;justify-content:center}
+.wsend{display:flex;flex-direction:column;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.wlist .x{cursor:pointer;color:var(--mut);padding:0 4px}.wlist .x:hover{color:var(--acc2)}
 nav small.on{background:var(--ok);color:#04140a;font-weight:600}
 @media(max-width:900px){aside{display:none}.stats{grid-template-columns:1fr}.wgrid{grid-template-columns:1fr}}
 </style>
@@ -253,17 +255,27 @@ nav small.on{background:var(--ok);color:#04140a;font-weight:600}
         <div class="qrbox">
           <div id="wOff"><p style="color:var(--mut);margin:20px 0">La recepción por Wi‑Fi está apagada.</p><button class="pri" id="wStart"><svg class="i"><use href="#wifi"/></svg>Activar</button></div>
           <div id="wOn" hidden><img id="wQr" alt="Código QR"><div class="url" id="wUrl"></div><div class="alt" id="wAlt"></div>
-            <button id="wStop" style="margin-top:14px">Dejar de recibir</button></div>
+            <div class="alt" id="wPaired" style="color:var(--ok);font-size:12px"></div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+              <button id="wCode" title="Invalida este código y muestra otro">Nuevo código</button><button id="wStop">Dejar de recibir</button></div>
+            <div class="alt" style="margin-top:10px">Cada código sirve para un solo teléfono. Cuando uno lo usa, aparece otro.</div></div>
         </div>
         <div class="wcol">
           <ol>
             <li>Conectá el iPhone a la misma red Wi‑Fi que esta computadora.</li>
             <li>Abrí la Cámara del iPhone y apuntá al código QR.<small>O escribí la dirección de arriba en Safari.</small></li>
-            <li>Tocá «Elegir fotos y videos», marcá las que quieras y tocá «Agregar».<small>Dejá la página abierta y el iPhone desbloqueado hasta que termine.</small></li>
+            <li>Tocá «Elegir fotos y videos», marcá fotos, videos o Live Photos y tocá «Agregar».<small>Dejá la página abierta y el iPhone desbloqueado hasta que termine.</small></li>
           </ol>
           <div class="wfolder">Se guardan en <b id="wFolder"></b> <button id="wDest" style="padding:3px 10px;font-size:12px;margin-left:6px">Cambiar</button></div>
           <label class="opt"><input type="checkbox" class="heicOpt">Guardar también en JPG las fotos HEIC</label>
           <div class="wlist" id="wList" hidden></div>
+          <div class="wsend">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">De la computadora al iPhone</b>
+              <button id="wShare" style="margin-left:auto"><svg class="i"><use href="#copy"/></svg>Mandar al teléfono…</button>
+              <button id="wUnshare" hidden>Quitar todo</button></div>
+            <div class="wfolder" id="wShareInfo">Elegí fotos o videos de la PC y aparecen en la página del iPhone para bajarlos.</div>
+            <div class="wlist" id="wShared" hidden></div>
+          </div>
           <div class="wfolder">Si Windows pregunta si permitís el acceso a la red, elegí «Permitir» (redes privadas). Si el iPhone no abre la página, revisá que no estés en una red de invitados.</div>
         </div>
       </div>
@@ -503,8 +515,16 @@ function renderWifi(){
     const others=(w.urls||[]).slice(1);
     $('wAlt').textContent=others.length?'Si no abre, probá: '+others.join(' · '):'';
     $('wFolder').textContent=w.folder;
+    $('wPaired').textContent=w.paired?(w.paired===1?'1 teléfono conectado':w.paired+' teléfonos conectados'):'';
   }
+  const sh=w.shared||[];
+  $('wShared').hidden=!sh.length;$('wUnshare').hidden=!sh.length;
+  $('wShareInfo').textContent=sh.length
+    ?`${sh.length===1?'1 archivo disponible':sh.length+' archivos disponibles'} en la página del iPhone${w.on?'':' (activá la recepción para que se vean)'}.`
+    :'Elegí fotos o videos de la PC y aparecen en la página del iPhone para bajarlos.';
+  $('wShared').innerHTML=sh.map((f,i)=>`<div><span title="${esc(f.path)}">${esc(f.name)}</span><span><span class="mut">${fmt(f.bytes)}</span> <span class="x" data-un="${i}" title="Quitar">✕</span></span></div>`).join('');
 }
+$('wShared').onclick=e=>{const x=e.target.closest('[data-un]');if(x){const f=(S.wifi.shared||[])[+x.dataset.un];if(f)post({type:'wifiUnshare',path:f.path})}};
 function wifiRow(m){
   const l=$('wList');l.hidden=false;
   const d=document.createElement('div');
@@ -518,6 +538,9 @@ $('gWifi').onclick=openWifi;
 $('wBack').onclick=()=>{S.wifiOpen=false;renderAll()};
 $('wStart').onclick=()=>post({type:'wifiStart'});
 $('wStop').onclick=()=>post({type:'wifiStop'});
+$('wCode').onclick=()=>post({type:'wifiNewCode'});
+$('wShare').onclick=()=>post({type:'wifiShare'});
+$('wUnshare').onclick=()=>post({type:'wifiUnshare'});
 $('wDest').onclick=()=>post({type:'pickDestination'});
 document.querySelectorAll('.heicOpt').forEach(c=>c.onchange=()=>post({type:'setOption',heicToJpg:c.checked}));
 
