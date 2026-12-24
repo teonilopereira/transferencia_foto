@@ -2,7 +2,7 @@
 ; Antes de compilarlo hay que generar la carpeta "publish" (ver installer\build.ps1).
 
 #define AppName "Transferencia de fotos"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppExe "Transferencia.exe"
 
 [Setup]

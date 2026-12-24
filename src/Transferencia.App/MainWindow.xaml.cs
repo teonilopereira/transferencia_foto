@@ -50,7 +50,7 @@ public partial class MainWindow : Window
             core.Settings.AreDevToolsEnabled = false;
 #endif
             core.SetVirtualHostNameToFolderMapping(UiHost,
-                Path.Combine(AppContext.BaseDirectory, "ui"), CoreWebView2HostResourceAccessKind.Allow);
+                UiFiles.Folder, CoreWebView2HostResourceAccessKind.Allow);
 
             _controller = new AppController(_device, Send, PickFolder);
 
