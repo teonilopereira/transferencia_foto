@@ -6,24 +6,26 @@
 <meta name="theme-color" content="#08080b">
 <title>Enviar a la computadora</title>
 <style>
-:root{--bg:#08080b;--card:#15151c;--card2:#1c1c26;--line:#262631;--text:#f4f4f7;--mut:#a0a0ae;--acc:#e5173f;--acc2:#ff4569;--ok:#34d17a;--okbg:#0f2a1b;--bad:#ff8fa3}
+:root{--bg:#07060a;--card:#16151d;--card2:#1e1c27;--line:#ffffff14;--text:#f6f5f8;--mut:#a3a1b0;--acc:#e5173f;--acc2:#ff4d6d;--ok:#3ddc84;--okbg:#0e2a1a;--bad:#ff8fa3;
+  --grad:linear-gradient(135deg,#ff8a5c 0%,#ff4d6d 45%,#c2125a 100%);--glass:linear-gradient(180deg,#ffffff0a,#ffffff03)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{background:radial-gradient(600px 380px at 100% -10%,#e5173f26,transparent 60%),var(--bg);color:var(--text);
+body{background:radial-gradient(520px 380px at 110% -10%,#e5173f40,transparent 60%),radial-gradient(480px 420px at -20% 105%,#7a1b5a40,transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);
   font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:100vh;-webkit-text-size-adjust:100%;
   padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 30px)}
 .wrap{max-width:520px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin-bottom:26px}
-.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--acc2),#8a0f2b);display:grid;place-items:center}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 18px #e5173f55,inset 0 1px 0 #ffffff55}
 .logo svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .linked{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ok);background:var(--okbg);border-radius:20px;padding:4px 10px}
 .linked.off{color:var(--bad);background:#2a0f18}
 .linked.off::before{background:var(--bad)}
 .linked::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
-h1{font-size:28px;line-height:1.15;letter-spacing:-.5px;margin-bottom:8px}
+h1{font-size:32px;line-height:1.08;letter-spacing:-.8px;margin-bottom:10px}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 p.sub{color:var(--mut);margin-bottom:22px}
 label.pick{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:16px;border-radius:18px;
-  background:linear-gradient(135deg,var(--acc2),var(--acc));font-weight:700;font-size:18px;box-shadow:0 12px 30px #e5173f4d;cursor:pointer;transition:transform .1s,opacity .2s}
+  background:var(--grad);font-weight:700;font-size:18px;box-shadow:0 14px 34px #e5173f59,inset 0 1px 0 #ffffff40;cursor:pointer;transition:transform .1s,opacity .2s}
 label.pick:active{transform:scale(.98)}
 label.pick svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 label.pick.off{opacity:.4;pointer-events:none}
@@ -31,9 +33,10 @@ label.pick.off{opacity:.4;pointer-events:none}
 .keep b{color:var(--text);font-weight:600}
 .keep svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:var(--acc2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=file]{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}
-.prog{height:10px;background:var(--bg);border-radius:8px;overflow:hidden;margin:12px 0 8px}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.card{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:18px;box-shadow:0 20px 40px -20px #000}
+.prog{height:12px;background:#00000080;border-radius:10px;overflow:hidden;margin:12px 0 8px}
+.prog i{display:block;height:100%;width:0;border-radius:10px;background:repeating-linear-gradient(120deg,#ffffff26 0 10px,transparent 10px 20px),var(--grad);background-size:40px 100%,100% 100%;transition:width .2s;animation:bar 1s linear infinite}
+@keyframes bar{to{background-position:40px 0,0 0}}
 .row{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:14px}
 .row b{color:var(--text)}
 .row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -44,7 +47,7 @@ li{padding:7px 0;border-top:1px solid var(--line);display:flex;justify-content:s
 li span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 li span:last-child{flex:none}
 li .ok{color:var(--ok)}li .bad{color:var(--bad)}li .mut{color:var(--mut)}
-details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+details{margin-top:14px;background:var(--glass),var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px}
 summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:600;display:flex;align-items:center;justify-content:space-between}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
@@ -54,22 +57,22 @@ details[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .tips b{color:var(--text)}
 .err{color:var(--bad);margin-top:12px;font-size:14px}
 h2{font-size:20px;letter-spacing:-.3px;margin:34px 0 4px;display:flex;align-items:center;gap:8px}
-h2 svg{width:20px;height:20px;fill:none;stroke:var(--acc2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2 svg{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--grad);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .shared{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
-.sh{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:12px}
+.sh{background:var(--glass),var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:12px}
 .sh img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#000;-webkit-touch-callout:default}
 .sh .vid{display:grid;place-items:center;aspect-ratio:1;background:#000;color:var(--mut);font-size:30px}
 .sh .nm{padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh a{display:block;padding:4px 8px 9px;color:var(--acc2);text-decoration:none;font-weight:600}
 .none{color:var(--mut);font-size:14px;margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
 .dl{margin-top:12px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg></div>Transferencia<span class="linked" id="linked">Conectado a la PC</span></div>
-  <h1>Enviar a la computadora</h1>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="12" height="17" rx="3"/><path d="M13 12h8m-3-3 3 3-3 3"/><circle cx="9" cy="9" r="1.4"/><path d="m3.5 17 4-4 4 4"/></svg></div>Transferencia<span class="linked" id="linked">Conectado a la PC</span></div>
+  <h1>Enviar a la <em>computadora</em></h1>
   <p class="sub">Elegí las fotos y los videos que querés pasar. Se guardan en la carpeta que elegiste en la computadora.</p>
 
   <label class="pick" id="pickLbl"><input id="pick" type="file" accept="image/*,video/*" multiple><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>Elegir fotos y videos</label>
