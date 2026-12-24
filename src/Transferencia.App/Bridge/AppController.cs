@@ -11,8 +11,10 @@ namespace Transferencia.App.Bridge;
 /// </summary>
 public sealed class AppController : IDisposable
 {
-    private static readonly string SettingsFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Transferencia", "settings.json");
+    private static readonly string DataDir = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Transferencia");
+    private static readonly string SettingsFile = Path.Combine(DataDir, "settings.json");
+    private static readonly string LogDir = Path.Combine(DataDir, "registro");
 
     private readonly IDeviceAdapter _device;
     private readonly Action<object> _send;
@@ -28,6 +30,8 @@ public sealed class AppController : IDisposable
     private bool _started;
     private string _dest;
     private bool _heicToJpg = true;
+    private bool _byDate = true;
+    private TransferLog? _log;
     private WifiReceiver? _wifi;
     private readonly object _wifiLock = new();
 
@@ -44,7 +48,7 @@ public sealed class AppController : IDisposable
         _scan = new ScanService(device);
         _transfer = new TransferService(device);
         Thumbs = new ThumbnailService(device);
-        _dest = LoadSettings(out _heicToJpg);
+        _dest = LoadSettings(out _heicToJpg, out _byDate);
     }
 
     public void Handle(string json)
@@ -64,6 +68,7 @@ public sealed class AppController : IDisposable
                     break;
                 case "setOption":
                     if (root.TryGetProperty("heicToJpg", out var hj)) { _heicToJpg = hj.GetBoolean(); SaveSettings(); }
+                    if (root.TryGetProperty("byDate", out var bd)) { _byDate = bd.GetBoolean(); SaveSettings(); }
                     SendOptions();
                     break;
                 case "wifiStart":
@@ -96,7 +101,7 @@ public sealed class AppController : IDisposable
                     break;
                 case "pickDestination":
                     var picked = _pickFolder(_dest);
-                    if (picked != null) { _dest = picked; SaveSettings(); SendDestination(); SendWifi(); }
+                    if (picked != null) { _dest = picked; SaveSettings(); SendDestination(); SendWifi(); Replay(); }
                     break;
                 case "startTransfer":
                     StartTransfer(Strings(root, "folderIds"), Strings(root, "fileIds"),
@@ -108,8 +113,23 @@ public sealed class AppController : IDisposable
                     break;
             }
         }
-        catch (Exception ex) { Error(ex.Message); }
+        catch (Exception ex) { Error(FriendlyErrors.Describe(ex)); }
     }
+
+    /// <summary>Registro de lo ya pasado a la carpeta de destino actual.</summary>
+    private TransferLog Log
+    {
+        get
+        {
+            var log = _log;
+            if (log == null || !string.Equals(log.Root, Path.GetFullPath(_dest), StringComparison.OrdinalIgnoreCase))
+                _log = log = new TransferLog(_dest, LogDir);
+            return log;
+        }
+    }
+
+    private bool AlreadyDone(FileItem x) =>
+        Log.Find(new TransferItem(x.Path, x.Name, x.Size, x.Modified, _dest)) != null;
 
     // ---- dispositivo -------------------------------------------------------
 
@@ -179,7 +199,7 @@ public sealed class AppController : IDisposable
             catch (Exception ex)
             {
                 if (cts.IsCancellationRequested) return;
-                Error("No se pudo leer el teléfono: " + ex.Message);
+                Error("No se pudo leer el teléfono: " + FriendlyErrors.Describe(ex));
             }
             if (cts.IsCancellationRequested) return;
             _scanDone = true;
@@ -187,7 +207,8 @@ public sealed class AppController : IDisposable
         });
     }
 
-    private static object FolderMessage(FolderInfo f) => new
+    /// <summary>"fresh" cuenta lo que todavía no se pasó a la carpeta de destino actual.</summary>
+    private object FolderMessage(FolderInfo f) => new
     {
         type = "folder",
         id = f.Path,
@@ -196,7 +217,8 @@ public sealed class AppController : IDisposable
         photos = f.Photos,
         videos = f.Videos,
         bytes = f.Bytes,
-        preview = f.Files.Where(x => x.Kind == "photo").Take(3).Select(x => x.Path).ToArray()
+        preview = f.Files.Where(x => x.Kind == "photo").Take(3).Select(x => x.Path).ToArray(),
+        fresh = f.Files.Count(x => !AlreadyDone(x))
     };
 
     private void OpenFolder(string folderId)
@@ -207,7 +229,7 @@ public sealed class AppController : IDisposable
         {
             type = "files",
             folderId,
-            items = f.Files.Select(x => new { id = x.Path, name = x.Name, bytes = x.Size, kind = x.Kind }).ToArray()
+            items = f.Files.Select(x => new { id = x.Path, name = x.Name, bytes = x.Size, kind = x.Kind, done = AlreadyDone(x) }).ToArray()
         });
     }
 
@@ -217,7 +239,7 @@ public sealed class AppController : IDisposable
         type = "files",
         folderId = "@" + kind,
         items = _scan.All().SelectMany(f => f.Files).Where(x => x.Kind == kind)
-            .Select(x => new { id = x.Path, name = x.Name, bytes = x.Size, kind = x.Kind }).ToArray()
+            .Select(x => new { id = x.Path, name = x.Name, bytes = x.Size, kind = x.Kind, done = AlreadyDone(x) }).ToArray()
     });
 
     // ---- copiar ------------------------------------------------------------
@@ -233,7 +255,8 @@ public sealed class AppController : IDisposable
         foreach (var id in folderIds)
         {
             if (_scan.Get(id) is not { } f) continue;
-            var dir = Path.Combine(_dest, DestinationNamer.Sanitize(f.Name));
+            // Ordenado por fecha, la subcarpeta se decide al leer la fecha de cada foto.
+            var dir = _byDate ? _dest : Path.Combine(_dest, DestinationNamer.Sanitize(f.Name));
             items.AddRange(f.Files.Select(x => new TransferItem(x.Path, x.Name, x.Size, x.Modified, dir)));
         }
         if (fileIds.Count > 0)
@@ -247,14 +270,17 @@ public sealed class AppController : IDisposable
         if (items.Count == 0) { Error("No hay nada seleccionado para transferir."); return; }
 
         var total = items.Sum(x => x.Size);
+        // Las copias JPG ocupan más o menos el doble que el HEIC.
+        var needed = total + (_heicToJpg ? items.Where(x => HeicConverter.IsHeic(x.Name)).Sum(x => x.Size) * 2 : 0);
         try { Directory.CreateDirectory(_dest); }
-        catch (Exception ex) { Error("No se puede usar la carpeta de destino: " + ex.Message); return; }
+        catch (Exception ex) { Error("No se puede usar la carpeta de destino: " + FriendlyErrors.Describe(ex)); return; }
         try
         {
             var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(_dest))!);
-            if (drive.AvailableFreeSpace < total + 50L * 1024 * 1024)
+            if (drive.AvailableFreeSpace < needed + 50L * 1024 * 1024)
             {
-                Error("No hay espacio suficiente en el disco de destino.");
+                Error($"No hay espacio suficiente en el disco de destino: hacen falta unos {needed / 1048576 + 50} MB " +
+                      $"y quedan {drive.AvailableFreeSpace / 1048576} MB.");
                 return;
             }
         }
@@ -262,6 +288,8 @@ public sealed class AppController : IDisposable
 
         _transferring = true;
         var cts = _jobCts = new CancellationTokenSource();
+        var log = Log;
+        var byDate = _byDate;
         _send(new { type = "transferStarted", mode = modeName, totalFiles = items.Count, totalBytes = total });
         Task.Run(() =>
         {
@@ -271,17 +299,18 @@ public sealed class AppController : IDisposable
                 r = _transfer.Run(items, (n, b, name) => _send(new
                 {
                     type = "transferProgress", doneFiles = n, doneBytes = b, current = name
-                }), cts.Token, move, heicToJpg: _heicToJpg, strictSize: _state.Kind != "iphone");
+                }), cts.Token, move, heicToJpg: _heicToJpg, strictSize: _state.Kind != "iphone", byDate: byDate, log: log);
             }
-            catch (Exception ex) { r = new TransferResult(false, 0, [], [new ItemIssue("Transferencia", ex.Message)], []); }
+            catch (Exception ex)
+            {
+                r = new TransferResult(false, 0, [], [new ItemIssue("Transferencia", FriendlyErrors.Describe(ex))], []);
+            }
             finally { _transferring = false; }
 
             // Lo que se movió ya no está en el teléfono: se actualizan las carpetas sin volver a recorrerlo.
-            if (r.Deleted.Count > 0)
-            {
-                _scan.RemoveFiles(r.Deleted);
-                Replay();
-            }
+            // Lo copiado deja de contar como nuevo.
+            if (r.Deleted.Count > 0) _scan.RemoveFiles(r.Deleted);
+            if (r.Deleted.Count > 0 || r.Copied > 0) Replay();
 
             _send(new
             {
@@ -316,7 +345,7 @@ public sealed class AppController : IDisposable
                 catch (Exception ex)
                 {
                     rx.Dispose();
-                    _send(new { type = "wifi", on = false, error = "No se pudo activar la recepción por Wi‑Fi: " + ex.Message });
+                    _send(new { type = "wifi", on = false, error = "No se pudo activar la recepción por Wi‑Fi: " + FriendlyErrors.Describe(ex) });
                     return;
                 }
                 _wifi = rx;
@@ -369,7 +398,7 @@ public sealed class AppController : IDisposable
         if (_heicToJpg && HeicConverter.IsHeic(f.Path))
         {
             try { jpg = HeicConverter.MakeJpeg(f.Path) != null; }
-            catch (Exception ex) { warning = "No se pudo crear la versión JPG: " + ex.Message; }
+            catch (Exception ex) { warning = "No se pudo crear la versión JPG: " + FriendlyErrors.Describe(ex); }
         }
         _send(new { type = "wifiFile", name = f.Name, bytes = f.Bytes, skipped = f.Skipped, jpg, warning });
     }
@@ -386,11 +415,13 @@ public sealed class AppController : IDisposable
 
     private void SendDestination() => _send(new { type = "destination", path = _dest });
 
-    private void SendOptions() => _send(new { type = "options", heicToJpg = _heicToJpg });
+    /// <summary>"byDate": guarda en carpetas por año y mes según la fecha de la foto (si no, como en el teléfono).</summary>
+    private void SendOptions() => _send(new { type = "options", heicToJpg = _heicToJpg, byDate = _byDate });
 
-    private static string LoadSettings(out bool heicToJpg)
+    private static string LoadSettings(out bool heicToJpg, out bool byDate)
     {
         heicToJpg = true;
+        byDate = true;
         var dest = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Teléfono");
         try
         {
@@ -399,6 +430,8 @@ public sealed class AppController : IDisposable
                 !string.IsNullOrWhiteSpace(p)) dest = p;
             if (doc.RootElement.TryGetProperty("heicToJpg", out var h) &&
                 h.ValueKind is JsonValueKind.True or JsonValueKind.False) heicToJpg = h.GetBoolean();
+            if (doc.RootElement.TryGetProperty("byDate", out var b) &&
+                b.ValueKind is JsonValueKind.True or JsonValueKind.False) byDate = b.GetBoolean();
         }
         catch { }
         return dest;
@@ -409,7 +442,7 @@ public sealed class AppController : IDisposable
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
-            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(new { destination = _dest, heicToJpg = _heicToJpg }));
+            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(new { destination = _dest, heicToJpg = _heicToJpg, byDate = _byDate }));
         }
         catch { }
     }

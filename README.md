@@ -18,6 +18,13 @@ Cuando se publique una versión con etiqueta (por ejemplo `v1.1.0`), los dos arc
 
 **Requisitos:** Windows 10 u 11 de 64 bits y el componente «Microsoft Edge WebView2 Runtime» (Windows 11 ya lo trae; en Windows 10 la app avisa si falta).
 
+## Cómo se guardan las fotos
+
+- **Ordenadas por fecha:** cada foto o video va a una carpeta por año y mes (por ejemplo `2026\12 diciembre`), según la fecha en que se sacó, leída del propio archivo. La fecha del archivo en Windows también queda la de la foto, no la del día en que se copió.
+- **Sin duplicados:** la app recuerda lo que ya pasó a cada carpeta de destino. Si volvés a elegir las mismas fotos (desde otra carpeta del teléfono o desde «Fotos»), se omiten, aunque el iPhone informe otro tamaño. Si borraste una de la PC, se vuelve a copiar.
+- **Copias JPG en paralelo:** las copias JPG de las fotos HEIC se hacen mientras sigue la copia, sin frenarla.
+- Si se corta la luz o se cierra la app a mitad de una copia, la próxima vez se borran solos los archivos que quedaron a medias.
+
 ## Usarla con un iPhone
 
 ### Opción principal: por cable USB

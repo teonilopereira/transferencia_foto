@@ -27,6 +27,38 @@ public static class DestinationNamer
         }
     }
 
+    /// <summary>Primer nombre libre: "nombre.ext", "nombre (1).ext", "nombre (2).ext"...</summary>
+    public static string Free(string destDir, string name)
+    {
+        name = Sanitize(name);
+        var stem = Path.GetFileNameWithoutExtension(name);
+        var ext = Path.GetExtension(name);
+        for (var i = 0; ; i++)
+        {
+            var candidate = Path.Combine(destDir, i == 0 ? name : $"{stem} ({i}){ext}");
+            if (!File.Exists(candidate)) return candidate;
+        }
+    }
+
+    /// <summary>
+    /// Busca en la carpeta un archivo con ese nombre (o "nombre (n)") cuyo contenido sea idéntico,
+    /// comparando tamaño real y huella SHA-256. Devuelve su ruta, o null si no hay.
+    /// </summary>
+    public static string? FindIdentical(string destDir, string name, long size, byte[] sha256)
+    {
+        name = Sanitize(name);
+        var stem = Path.GetFileNameWithoutExtension(name);
+        var ext = Path.GetExtension(name);
+        for (var i = 0; ; i++)
+        {
+            var candidate = Path.Combine(destDir, i == 0 ? name : $"{stem} ({i}){ext}");
+            if (!File.Exists(candidate)) return null;
+            if (new FileInfo(candidate).Length != size) continue;
+            using var fs = File.OpenRead(candidate);
+            if (System.Security.Cryptography.SHA256.HashData(fs).AsSpan().SequenceEqual(sha256)) return candidate;
+        }
+    }
+
     public static string Sanitize(string name)
     {
         var invalid = Path.GetInvalidFileNameChars();

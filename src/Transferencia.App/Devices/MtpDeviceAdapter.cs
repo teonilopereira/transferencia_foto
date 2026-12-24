@@ -90,7 +90,14 @@ public sealed class MtpDeviceAdapter : IDeviceAdapter
         }
     }
 
-    public Stream OpenRead(string filePath) => FileInfo(filePath).OpenRead();
+    /// <summary>
+    /// Cada lectura toma el mismo candado que el resto de las llamadas: así la copia, las miniaturas
+    /// y la búsqueda no hablan con el teléfono al mismo tiempo (WPD/MTP no lo soporta bien).
+    /// </summary>
+    public Stream OpenRead(string filePath)
+    {
+        lock (_gate) return new LockedStream(FileInfo(filePath).OpenRead(), _gate);
+    }
 
     public byte[]? GetThumbnail(string filePath)
     {

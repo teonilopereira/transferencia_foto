@@ -27,7 +27,7 @@ public static class HeicConverter
         var jpg = Path.Combine(dir, Path.GetFileNameWithoutExtension(heicPath) + ".jpg");
         if (File.Exists(jpg)) return null;
 
-        var part = jpg + ".part";
+        var part = jpg + TempFiles.Suffix;
         try
         {
             using (var image = new MagickImage(heicPath))
@@ -37,7 +37,12 @@ public static class HeicConverter
                 image.Write(part, MagickFormat.Jpeg);
             }
             File.Move(part, jpg);
-            try { File.SetLastWriteTime(jpg, File.GetLastWriteTime(heicPath)); } catch { }
+            try
+            {
+                File.SetLastWriteTime(jpg, File.GetLastWriteTime(heicPath));
+                File.SetCreationTime(jpg, File.GetCreationTime(heicPath));
+            }
+            catch { }
             return jpg;
         }
         catch
