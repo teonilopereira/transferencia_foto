@@ -170,6 +170,86 @@ public sealed class TransferTests : IDisposable
         Assert.Empty(scan.All());
     }
 
+    [Fact]
+    public void Heic_guarda_el_original_y_ademas_un_jpg()
+    {
+        Write(Path.Combine(_phone, "DCIM", "Camera", "IMG_1.HEIC"), 300);
+        var (device, camera) = ScanCamera();
+        var made = new List<string>();
+        var service = new TransferService(device, heic =>
+        {
+            var jpg = Path.ChangeExtension(heic, ".jpg");
+            File.WriteAllBytes(jpg, [1]);
+            made.Add(heic);
+            return jpg;
+        });
+
+        var r = service.Run(Items(camera), (_, _, _) => { }, CancellationToken.None, heicToJpg: true);
+
+        Assert.Equal(4, r.Copied);
+        Assert.Equal(1, r.Converted);
+        Assert.Equal(300, new FileInfo(Path.Combine(_dest, "IMG_1.HEIC")).Length); // el original intacto
+        Assert.True(File.Exists(Path.Combine(_dest, "IMG_1.jpg")));
+        Assert.Single(made);
+    }
+
+    [Fact]
+    public void Si_falla_el_jpg_la_copia_del_heic_igual_cuenta_y_se_avisa()
+    {
+        Write(Path.Combine(_phone, "DCIM", "Camera", "IMG_1.HEIC"), 300);
+        var (device, camera) = ScanCamera();
+        var service = new TransferService(device, _ => throw new InvalidOperationException("formato raro"));
+
+        var r = service.Run(Items(camera), (_, _, _) => { }, CancellationToken.None, move: true, heicToJpg: true);
+
+        Assert.Empty(r.Failed);
+        Assert.Equal(4, r.Deleted.Count);
+        Assert.Equal("IMG_1.HEIC", Assert.Single(r.Warnings!).Name);
+    }
+
+    [Fact]
+    public void Sin_la_opcion_no_convierte()
+    {
+        Write(Path.Combine(_phone, "DCIM", "Camera", "IMG_1.HEIC"), 300);
+        var (device, camera) = ScanCamera();
+        var service = new TransferService(device, _ => throw new InvalidOperationException("no debería llamarse"));
+
+        var r = service.Run(Items(camera), (_, _, _) => { }, CancellationToken.None);
+
+        Assert.Equal(0, r.Converted);
+        Assert.Empty(r.Warnings!);
+    }
+
+    [Fact]
+    public void HeicConverter_convierte_una_foto_real_y_respeta_la_rotacion()
+    {
+        var heic = Path.Combine(_dest, "rotada.heic");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "samples", "rotada.heic"), heic);
+
+        var jpg = HeicConverter.MakeJpeg(heic);
+
+        Assert.NotNull(jpg);
+        using var image = new ImageMagick.MagickImage(jpg!);
+        Assert.Equal(ImageMagick.MagickFormat.Jpeg, image.Format);
+        Assert.Equal(300u, image.Width);   // la foto original es 400x300 con orientación "girar 90°"
+        Assert.Equal(400u, image.Height);
+        Assert.Null(HeicConverter.MakeJpeg(heic)); // no pisa un JPG que ya existe
+    }
+
+    [Fact]
+    public void iPhone_acepta_un_tamano_distinto_al_informado()
+    {
+        var (device, camera) = ScanCamera();
+        var items = Items(camera).Select(x => x with { Size = x.Size + 10 }).ToList();
+
+        var estricto = new TransferService(device).Run(items, (_, _, _) => { }, CancellationToken.None);
+        Assert.Equal(3, estricto.Failed.Count);
+
+        Directory.Delete(_dest, true);
+        var flexible = new TransferService(device).Run(items, (_, _, _) => { }, CancellationToken.None, strictSize: false);
+        Assert.Equal(3, flexible.Copied);
+    }
+
     [Theory]
     [InlineData("foto.jpg", "photo")]
     [InlineData("CLIP.MOV", "video")]

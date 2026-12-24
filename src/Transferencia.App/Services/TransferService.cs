@@ -10,8 +10,10 @@ public record TransferItem(string Path, string Name, long Size, DateTime? Modifi
 public record ItemIssue(string Name, string Reason);
 
 /// <param name="Deleted">Rutas borradas del teléfono (solo al mover).</param>
+/// <param name="Converted">Copias JPG creadas a partir de fotos HEIC.</param>
+/// <param name="Warnings">Avisos que no afectan al original (p. ej. un HEIC que no se pudo pasar a JPG).</param>
 public record TransferResult(bool Cancelled, int Copied, List<ItemIssue> Skipped, List<ItemIssue> Failed,
-    List<string> Deleted);
+    List<string> Deleted, int Converted = 0, List<ItemIssue>? Warnings = null);
 
 /// <summary>
 /// Copia o mueve archivos del teléfono a la PC. Cada archivo se escribe como ".part" y se
@@ -19,11 +21,31 @@ public record TransferResult(bool Cancelled, int Copied, List<ItemIssue> Skipped
 /// Al mover, el original se borra SOLO si la copia en disco tiene la misma huella (SHA-256)
 /// que los datos leídos del teléfono; ante cualquier duda, el original se conserva.
 /// </summary>
-public sealed class TransferService(IDeviceAdapter device)
+/// <param name="makeJpeg">Crea la copia JPG de un HEIC (por defecto <see cref="HeicConverter.MakeJpeg"/>).</param>
+public sealed class TransferService(IDeviceAdapter device, Func<string, string?>? makeJpeg = null)
 {
+    private readonly Func<string, string?> _makeJpeg = makeJpeg ?? HeicConverter.MakeJpeg;
+
+    /// <param name="heicToJpg">Además del HEIC original, guarda una copia en JPG.</param>
+    /// <param name="strictSize">
+    /// Exige que lo leído mida lo que informó el teléfono. El iPhone con «Transferir a Mac o PC:
+    /// Automático» convierte las fotos al vuelo y el tamaño informado no siempre coincide, así que
+    /// para el iPhone se acepta lo leído completo (al mover, la huella SHA-256 sigue protegiendo).
+    /// </param>
     public TransferResult Run(IReadOnlyList<TransferItem> items,
-        Action<int, long, string> onProgress, CancellationToken ct, bool move = false)
+        Action<int, long, string> onProgress, CancellationToken ct, bool move = false,
+        bool heicToJpg = false, bool strictSize = true)
     {
+        var warnings = new List<ItemIssue>();
+        var converted = 0;
+
+        void Jpeg(string savedPath, string name)
+        {
+            if (!heicToJpg || !HeicConverter.IsHeic(savedPath)) return;
+            try { if (_makeJpeg(savedPath) != null) converted++; }
+            catch (Exception ex) { warnings.Add(new ItemIssue(name, "Se copió, pero no se pudo crear la versión JPG: " + ex.Message)); }
+        }
+
         var skipped = new List<ItemIssue>();
         var failed = new List<ItemIssue>();
         var deleted = new List<string>();
@@ -70,6 +92,7 @@ public sealed class TransferService(IDeviceAdapter device)
                     if (!move)
                     {
                         skipped.Add(new ItemIssue(item.Name, "Ya existía en el destino"));
+                        Jpeg(existing!, item.Name);
                     }
                     else
                     {
@@ -84,6 +107,7 @@ public sealed class TransferService(IDeviceAdapter device)
                         }
                         if (!phoneHash.AsSpan().SequenceEqual(HashFile(existing!)))
                             throw new IOException("En el destino hay un archivo distinto con el mismo nombre y tamaño");
+                        Jpeg(existing!, item.Name);
                         device.Delete(item.Path);
                         deleted.Add(item.Path);
                         skipped.Add(new ItemIssue(item.Name, "Ya estaba en el destino; se borró del teléfono"));
@@ -103,7 +127,7 @@ public sealed class TransferService(IDeviceAdapter device)
                     sourceHash = h?.GetHashAndReset();
                 }
 
-                if (item.Size > 0 && written != item.Size)
+                if (item.Size > 0 && written != item.Size && (strictSize || written == 0))
                     throw new IOException("La copia quedó incompleta");
                 if (sourceHash != null && !sourceHash.AsSpan().SequenceEqual(HashFile(part)))
                     throw new IOException("La copia no coincide con el original");
@@ -116,6 +140,7 @@ public sealed class TransferService(IDeviceAdapter device)
                 }
                 copied++;
                 doneBytes = startBytes + item.Size;
+                Jpeg(target, item.Name);
 
                 if (move)
                 {
@@ -153,7 +178,7 @@ public sealed class TransferService(IDeviceAdapter device)
         }
 
         onProgress(Math.Min(items.Count, copied + skipped.Count + failed.Count), doneBytes, "");
-        return new TransferResult(cancelled, copied, skipped, failed, deleted);
+        return new TransferResult(cancelled, copied, skipped, failed, deleted, converted, warnings);
     }
 
     private static byte[] HashFile(string path)

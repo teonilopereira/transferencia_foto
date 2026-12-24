@@ -154,39 +154,66 @@ section::-webkit-scrollbar{width:10px}section::-webkit-scrollbar-thumb{backgroun
 .sum .bad{color:#ff8fa3}
 .toast{position:absolute;left:24px;bottom:24px;max-width:420px;background:#2a0f18;border:1px solid var(--acc);color:#ffd5dc;border-radius:12px;padding:12px 16px;z-index:20;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
 .toast.show{opacity:1;transform:none}
-@media(max-width:900px){aside{display:none}.stats{grid-template-columns:1fr}}
+/* Wi‑Fi */
+.wifi{position:absolute;inset:0;overflow:auto;padding:22px 24px 40px}
+.wgrid{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:20px;margin-top:14px;align-items:start}
+.qrbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.qrbox img{width:100%;max-width:240px;aspect-ratio:1;border-radius:12px;background:#fff;padding:10px;image-rendering:pixelated}
+.qrbox .url{margin-top:12px;font-size:15px;font-weight:600;color:var(--acc2);word-break:break-all;user-select:text}
+.qrbox .alt{margin-top:6px;font-size:11px;color:var(--mut2);word-break:break-all;user-select:text}
+.wcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.wcol ol{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:s;padding:0}
+.wcol li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 48px;position:relative}
+.wcol li::before{content:counter(s);position:absolute;left:14px;top:50%;translate:0 -50%;width:22px;height:22px;border-radius:50%;background:var(--accbg);color:var(--acc2);display:grid;place-items:center;font-weight:700;font-size:12px}
+.wcol li small{display:block;color:var(--mut)}
+.wlist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;max-height:240px;overflow:auto}
+.wlist div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.wlist div:first-child{border-top:0}
+.wlist span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlist .ok{color:var(--ok)}.wlist .mut{color:var(--mut)}.wlist .bad{color:#ff8fa3}
+.wfolder{font-size:12px;color:var(--mut);word-break:break-all}
+.wfolder b{color:var(--text);font-weight:500}
+.opt{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;cursor:pointer}
+.opt input{accent-color:var(--acc);width:15px;height:15px;cursor:pointer}
+.gwifi{margin-top:16px;width:100%;justify-content:center}
+.wsend{display:flex;flex-direction:column;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.wlist .x{cursor:pointer;color:var(--mut);padding:0 4px}.wlist .x:hover{color:var(--acc2)}
+nav small.on{background:var(--ok);color:#04140a;font-weight:600}
+@media(max-width:900px){aside{display:none}.stats{grid-template-columns:1fr}.wgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
- <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></symbol>
- <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
- <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
- <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
- <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
- <symbol id="cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4 8 15.5M20 20 8 8.5"/></symbol>
- <symbol id="paste"viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 10v7m-3-3 3 3 3-3"/></symbol>
- <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol>
- <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
- <symbol id="all" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
- <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
- <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+ <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></symbol>
+ <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+ <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4 8 15.5M20 20 8 8.5"/></symbol>
+ <symbol id="i-paste"viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 10v7m-3-3 3 3 3-3"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+ <symbol id="i-all" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1" fill="currentColor"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
 </svg>
 
 <div class="win">
   <aside>
-    <div class="brand"><div class="logo"><svg class="i"><use href="#photo"/></svg></div>Transferencia</div>
+    <div class="brand"><div class="logo"><svg class="i"><use href="#i-photo"/></svg></div>Transferencia</div>
     <div class="devcard">
-      <div class="devrow"><div class="phone"><svg class="i"><use href="#phone"/></svg></div>
+      <div class="devrow"><div class="phone"><svg class="i"><use href="#i-phone"/></svg></div>
         <div><b id="devName">Sin teléfono</b><span class="live" id="devLive"><i></i><span id="devState">Esperando conexión</span></span></div></div>
       <div class="stor" id="stor" hidden><div style="display:flex;justify-content:space-between"><span>Almacenamiento</span><span id="storTxt"></span></div>
         <div class="bar"><i id="barMedia"></i><i id="barOther"></i></div>
         <div class="legend"><span style="--c:var(--acc)">Fotos y videos</span><span style="--c:#4a4a58">Otros</span></div></div>
     </div>
     <nav>
-      <div class="on" id="navF" data-nav="folders"><svg class="i"><use href="#folder"/></svg>Carpetas<small id="nF">0</small></div>
-      <div id="navP" data-nav="photo"><svg class="i"><use href="#photo"/></svg>Fotos<small id="nP">0</small></div>
-      <div id="navV" data-nav="video"><svg class="i"><use href="#video"/></svg>Videos<small id="nV">0</small></div>
+      <div class="on" id="navF" data-nav="folders"><svg class="i"><use href="#i-folder"/></svg>Carpetas<small id="nF">0</small></div>
+      <div id="navP" data-nav="photo"><svg class="i"><use href="#i-photo"/></svg>Fotos<small id="nP">0</small></div>
+      <div id="navV" data-nav="video"><svg class="i"><use href="#i-video"/></svg>Videos<small id="nV">0</small></div>
+      <div id="navW" data-nav="wifi"><svg class="i"><use href="#i-wifi"/></svg>Recibir por Wi‑Fi<small id="nW" hidden>Activo</small></div>
     </nav>
     <div class="tip" id="tip"></div>
   </aside>
@@ -196,15 +223,16 @@ section::-webkit-scrollbar{width:10px}section::-webkit-scrollbar-thumb{backgroun
       <div class="top"><div><h1 id="h1">Carpetas</h1><div class="crumb" id="crumb"></div></div></div>
       <div class="stats" id="stats"></div>
       <div class="tools">
-        <button id="bAll"><svg class="i"><use href="#all"/></svg>Seleccionar todo</button>
-        <button id="bScan"><svg class="i"><use href="#refresh"/></svg>Volver a buscar</button>
+        <button id="bAll"><svg class="i"><use href="#i-all"/></svg>Seleccionar todo</button>
+        <button id="bScan"><svg class="i"><use href="#i-refresh"/></svg>Volver a buscar</button>
+        <label class="opt" title="Las fotos del iPhone vienen en HEIC, que Windows no siempre abre. Se guarda el HEIC original y además una copia JPG."><input type="checkbox" class="heicOpt">Guardar también en JPG las fotos HEIC</label>
         <span class="dest">Destino <b id="dest" title=""></b><button id="bDest">Cambiar</button></span>
       </div>
     </div>
     <section id="scroll"><div id="view"></div></section>
 
     <div class="guide" id="guide" hidden><div class="gbox">
-      <div class="gico"><svg class="i"><use href="#phone"/></svg></div>
+      <div class="gico"><svg class="i"><use href="#i-phone"/></svg></div>
       <h2 id="gTitle"></h2><p id="gText"></p>
       <div class="gtabs"><button id="tA">Android</button><button id="tI">iPhone</button></div>
       <ol id="gA">
@@ -217,13 +245,47 @@ section::-webkit-scrollbar{width:10px}section::-webkit-scrollbar-thumb{backgroun
         <li>Desbloquealo y tocá «Confiar» en el aviso «¿Confiar en esta computadora?».<small>Después ingresá el código del iPhone.</small></li>
         <li>Si Windows no lo reconoce, instalá «Dispositivos Apple» desde Microsoft Store.<small>Las fotos guardadas solo en iCloud no aparecen: descargalas antes al iPhone.</small></li>
       </ol>
+      <button class="gwifi" id="gWifi"><svg class="i"><use href="#i-wifi"/></svg>¿Sin cable o el iPhone no aparece? Pasá las fotos por Wi‑Fi</button>
     </div></div>
+
+    <div class="wifi" id="wifi" hidden>
+      <div class="top" style="padding:0"><div><h1>Recibir por Wi‑Fi</h1>
+        <div class="crumb"><a id="wBack"><svg class="i"><use href="#i-back"/></svg>Volver</a><span>Opcional: para cuando no tenés el cable o Windows no ve el iPhone. La forma principal sigue siendo el cable USB.</span></div></div></div>
+      <div class="wgrid">
+        <div class="qrbox">
+          <div id="wOff"><p style="color:var(--mut);margin:20px 0">La recepción por Wi‑Fi está apagada.</p><button class="pri" id="wStart"><svg class="i"><use href="#i-wifi"/></svg>Activar</button></div>
+          <div id="wOn" hidden><img id="wQr" alt="Código QR"><div class="url" id="wUrl"></div><div class="alt" id="wAlt"></div>
+            <div class="alt" id="wPaired" style="color:var(--ok);font-size:12px"></div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+              <button id="wCode" title="Invalida este código y muestra otro">Nuevo código</button><button id="wStop">Dejar de recibir</button></div>
+            <div class="alt" style="margin-top:10px">Cada código sirve para un solo teléfono. Cuando uno lo usa, aparece otro.</div></div>
+        </div>
+        <div class="wcol">
+          <ol>
+            <li>Conectá el iPhone a la misma red Wi‑Fi que esta computadora.</li>
+            <li>Abrí la Cámara del iPhone y apuntá al código QR.<small>O escribí la dirección de arriba en Safari.</small></li>
+            <li>Tocá «Elegir fotos y videos», marcá fotos, videos o Live Photos y tocá «Agregar».<small>Dejá la página abierta y el iPhone desbloqueado hasta que termine.</small></li>
+          </ol>
+          <div class="wfolder">Se guardan en <b id="wFolder"></b> <button id="wDest" style="padding:3px 10px;font-size:12px;margin-left:6px">Cambiar</button></div>
+          <label class="opt"><input type="checkbox" class="heicOpt">Guardar también en JPG las fotos HEIC</label>
+          <div class="wlist" id="wList" hidden></div>
+          <div class="wsend">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">De la computadora al iPhone</b>
+              <button id="wShare" style="margin-left:auto"><svg class="i"><use href="#i-copy"/></svg>Mandar al teléfono…</button>
+              <button id="wUnshare" hidden>Quitar todo</button></div>
+            <div class="wfolder" id="wShareInfo">Elegí fotos o videos de la PC y aparecen en la página del iPhone para bajarlos.</div>
+            <div class="wlist" id="wShared" hidden></div>
+          </div>
+          <div class="wfolder">Si Windows pregunta si permitís el acceso a la red, elegí «Permitir» (redes privadas). Si el iPhone no abre la página, revisá que no estés en una red de invitados.</div>
+        </div>
+      </div>
+    </div>
 
     <div class="float" id="float">
       <div class="info"><b id="fN">0</b> <span id="fW">seleccionados</span><small id="fS"></small></div>
-      <button id="bCopy"><svg class="i"><use href="#copy"/></svg>Copiar</button>
-      <button id="bCut"><svg class="i"><use href="#cut"/></svg>Cortar</button>
-      <button id="bPaste" class="pri"><svg class="i"><use href="#paste"/></svg>Pegar en destino<span id="clipN"></span></button>
+      <button id="bCopy"><svg class="i"><use href="#i-copy"/></svg>Copiar</button>
+      <button id="bCut"><svg class="i"><use href="#i-cut"/></svg>Cortar</button>
+      <button id="bPaste" class="pri"><svg class="i"><use href="#i-paste"/></svg>Pegar en destino<span id="clipN"></span></button>
     </div>
     <div class="toast" id="toast"></div>
   </main>
@@ -239,7 +301,7 @@ section::-webkit-scrollbar{width:10px}section::-webkit-scrollbar-thumb{backgroun
 
 <script>
 const $=id=>document.getElementById(id);
-const ico=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const post=m=>window.chrome?.webview?.postMessage(m);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=n=>n.toLocaleString('es');
@@ -249,7 +311,8 @@ const pal=[[350,12],[10,330],[340,20],[0,350],[355,15],[20,340],[330,5],[5,355]]
 const g=k=>{const [a,b]=pal[k%8];return `linear-gradient(135deg,hsl(${a} 75% 52%),hsl(${b} 65% 20%))`};
 const img=p=>`<img loading="lazy" src="${esc(thumb(p))}" onerror="this.remove()" alt="">`;
 
-const S={device:{state:'none'},folders:[],view:'folders',cur:null,files:[],sel:new Set(),clip:null,scanning:false,job:null};
+const S={device:{state:'none'},folders:[],view:'folders',cur:null,files:[],sel:new Set(),clip:null,scanning:false,job:null,
+  wifiOpen:false,wifi:{on:false},wifiCount:0};
 const byId=id=>S.folders.find(f=>f.id===id);
 // Lo que se está viendo en la vista de archivos: una carpeta, o todas las fotos / todos los videos.
 function curInfo(){
@@ -261,7 +324,9 @@ function curInfo(){
   return byId(S.cur);
 }
 function go(nav){
-  if(S.device.state!=='connected')return;
+  if(nav==='wifi'){openWifi();return}
+  S.wifiOpen=false;
+  if(S.device.state!=='connected'){renderAll();return}
   S.sel.clear();S.files=[];
   if(nav==='folders'){S.view='folders';S.cur=null;renderAll();return}
   S.view='files';S.cur='@'+nav;renderAll();
@@ -288,9 +353,12 @@ function stat(icn,val,lab){return `<div class="stat"><div class="ic">${icn}</div
 
 function renderAll(){
   const on=S.device.state==='connected';
-  $('content').hidden=$('scroll').hidden=!on;
-  $('guide').hidden=on;
+  $('wifi').hidden=!S.wifiOpen;
+  $('navW').classList.toggle('on',S.wifiOpen);
+  $('content').hidden=$('scroll').hidden=!on||S.wifiOpen;
+  $('guide').hidden=on||S.wifiOpen;
   renderDevice();
+  if(S.wifiOpen){renderWifi();updateBar();return}
   if(!on){
     const locked=S.device.state==='locked';
     $('gTitle').textContent=locked?'Desbloqueá tu teléfono':'Conectá tu teléfono';
@@ -314,7 +382,7 @@ function renderAll(){
 }
 function updateInfo(){
   const f=curInfo();
-  $('navF').classList.toggle('on',!(f&&f.all));
+  $('navF').classList.toggle('on',!(f&&f.all)&&!S.wifiOpen);
   $('navP').classList.toggle('on',S.view==='files'&&S.cur==='@photo');
   $('navV').classList.toggle('on',S.view==='files'&&S.cur==='@video');
   const P=S.folders.reduce((a,x)=>a+x.photos,0),V=S.folders.reduce((a,x)=>a+x.videos,0),B=S.folders.reduce((a,x)=>a+x.bytes,0);
@@ -343,7 +411,7 @@ $('tI').onclick=()=>{guideTab='i';showGuide()};
 function renderDevice(){
   const st=S.device.state;
   $('tip').innerHTML=st==='connected'&&S.device.kind==='iphone'
-    ?'<b>iPhone:</b> en Ajustes › Fotos › «Transferir a Mac o PC» elegí «Mantener originales» para evitar errores. Las fotos que están solo en iCloud no aparecen.'
+    ?'<b>iPhone:</b> en Ajustes › Fotos › «Transferir a Mac o PC» elegí «Mantener originales» para evitar errores. Las fotos que están solo en iCloud no aparecen. Si da errores, usá «Recibir por Wi‑Fi».'
     :'<b>Consejo:</b> mantené el teléfono desbloqueado y no desconectes el cable mientras se transfieren archivos.';
   $('devName').textContent=st==='none'?'Sin teléfono':(S.device.name||'Teléfono');
   $('devState').textContent=st==='connected'?'Conectado · USB':st==='locked'?'Bloqueado':'Esperando conexión';
@@ -372,7 +440,7 @@ function updateBar(){
   $('bCopy').disabled=$('bCut').disabled=!n;
   $('bPaste').disabled=!S.clip;
   $('clipN').textContent=S.clip?` (${num(S.clip.count)})`:'';
-  $('float').classList.toggle('show',on&&(n>0||!!S.clip));
+  $('float').classList.toggle('show',on&&!S.wifiOpen&&(n>0||!!S.clip));
 }
 
 /* ---------- acciones ---------- */
@@ -433,6 +501,49 @@ $('mx').onclick=()=>{
   if(S.job&&!S.job.done){post({type:'cancelTransfer'});$('mt').textContent='Cancelando…';$('mx').disabled=true}
   else{$('modal').classList.remove('show');$('mok').hidden=true}
 };
+/* ---------- Wi‑Fi ---------- */
+function openWifi(){
+  S.wifiOpen=true;S.sel.clear();
+  if(!S.wifi.on)post({type:'wifiStart'});
+  renderAll();
+}
+function renderWifi(){
+  const w=S.wifi;
+  $('wOn').hidden=!w.on;$('wOff').hidden=!!w.on;
+  if(w.on){
+    $('wQr').src=w.qr;$('wUrl').textContent=w.url;
+    const others=(w.urls||[]).slice(1);
+    $('wAlt').textContent=others.length?'Si no abre, probá: '+others.join(' · '):'';
+    $('wFolder').textContent=w.folder;
+    $('wPaired').textContent=w.paired?(w.paired===1?'1 teléfono conectado':w.paired+' teléfonos conectados'):'';
+  }
+  const sh=w.shared||[];
+  $('wShared').hidden=!sh.length;$('wUnshare').hidden=!sh.length;
+  $('wShareInfo').textContent=sh.length
+    ?`${sh.length===1?'1 archivo disponible':sh.length+' archivos disponibles'} en la página del iPhone${w.on?'':' (activá la recepción para que se vean)'}.`
+    :'Elegí fotos o videos de la PC y aparecen en la página del iPhone para bajarlos.';
+  $('wShared').innerHTML=sh.map((f,i)=>`<div><span title="${esc(f.path)}">${esc(f.name)}</span><span><span class="mut">${fmt(f.bytes)}</span> <span class="x" data-un="${i}" title="Quitar">✕</span></span></div>`).join('');
+}
+$('wShared').onclick=e=>{const x=e.target.closest('[data-un]');if(x){const f=(S.wifi.shared||[])[+x.dataset.un];if(f)post({type:'wifiUnshare',path:f.path})}};
+function wifiRow(m){
+  const l=$('wList');l.hidden=false;
+  const d=document.createElement('div');
+  const st=m.warning?`<span class="bad">${esc(m.warning)}</span>`
+    :m.skipped?'<span class="mut">ya estaba</span>'
+    :`<span class="ok">${fmt(m.bytes)}${m.jpg?' · + JPG':''}</span>`;
+  d.innerHTML=`<span>${esc(m.name)}</span>${st}`;
+  l.prepend(d);
+}
+$('gWifi').onclick=openWifi;
+$('wBack').onclick=()=>{S.wifiOpen=false;renderAll()};
+$('wStart').onclick=()=>post({type:'wifiStart'});
+$('wStop').onclick=()=>post({type:'wifiStop'});
+$('wCode').onclick=()=>post({type:'wifiNewCode'});
+$('wShare').onclick=()=>post({type:'wifiShare'});
+$('wUnshare').onclick=()=>post({type:'wifiUnshare'});
+$('wDest').onclick=()=>post({type:'pickDestination'});
+document.querySelectorAll('.heicOpt').forEach(c=>c.onchange=()=>post({type:'setOption',heicToJpg:c.checked}));
+
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),6000)}
 
@@ -460,6 +571,13 @@ function on(m){
     case 'scanDone':S.scanning=false;updateInfo();break;
     case 'files':if(m.folderId===S.cur){S.files=m.items;renderAll()}break;
     case 'destination':$('dest').textContent=m.path;$('dest').title=m.path;break;
+    case 'options':document.querySelectorAll('.heicOpt').forEach(c=>c.checked=!!m.heicToJpg);break;
+    case 'wifi':
+      S.wifi=m;$('nW').hidden=!m.on;$('nW').classList.toggle('on',!!m.on);
+      if(m.error)toast(m.error);
+      if(S.wifiOpen)renderWifi();
+      break;
+    case 'wifiFile':S.wifiCount++;wifiRow(m);break;
     case 'transferStarted':
       S.job={totalFiles:m.totalFiles,totalBytes:m.totalBytes,done:false};$('mok').hidden=true;
       $('modal').classList.add('show');$('mt').textContent=`${m.mode==='move'?'Moviendo':'Copiando'} ${num(m.totalFiles)} ${m.totalFiles===1?'archivo':'archivos'}…`;
@@ -483,6 +601,8 @@ function on(m){
       if(m.skipped.length)h+=mv
         ?`<div>De ellos, <b>${num(m.skipped.length)}</b> ya estaban en el destino: se comprobó que eran idénticos antes de borrarlos.</div>`
         :`<div><b>${num(m.skipped.length)}</b> ya estaban en el destino y no se volvieron a copiar.</div>`;
+      if(m.converted)h+=`<div>Además se guardó una copia en JPG de <b>${num(m.converted)}</b> ${m.converted===1?'foto HEIC':'fotos HEIC'}.</div>`;
+      if(m.warnings&&m.warnings.length)h+=m.warnings.slice(0,20).map(x=>`<div class="bad">• ${esc(x.name)} — ${esc(x.reason)}</div>`).join('');
       if(m.cancelled)h+='<div>Los archivos que faltaban siguen en el teléfono; podés volver a intentarlo.</div>';
       if(m.failed.length){
         h+=`<div class="bad"><b style="color:inherit">${num(m.failed.length)}</b> con problemas (siguen en el teléfono):</div>`;

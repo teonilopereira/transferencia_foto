@@ -50,9 +50,9 @@ public partial class MainWindow : Window
             core.Settings.AreDevToolsEnabled = false;
 #endif
             core.SetVirtualHostNameToFolderMapping(UiHost,
-                Path.Combine(AppContext.BaseDirectory, "ui"), CoreWebView2HostResourceAccessKind.Allow);
+                UiFiles.Folder, CoreWebView2HostResourceAccessKind.Allow);
 
-            _controller = new AppController(_device, Send, PickFolder);
+            _controller = new AppController(_device, Send, PickFolder, PickFiles);
 
             // Las miniaturas van por un host aparte: WebResourceRequested no se dispara
             // para el host mapeado a la carpeta de la interfaz.
@@ -94,6 +94,18 @@ public partial class MainWindow : Window
         var dialog = new OpenFolderDialog { Title = "Elegí la carpeta de destino" };
         if (Directory.Exists(current)) dialog.InitialDirectory = current;
         return dialog.ShowDialog(this) == true ? dialog.FolderName : null;
+    }
+
+    private string[] PickFiles()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Elegí fotos y videos para mandar al teléfono",
+            Multiselect = true,
+            Filter = "Fotos y videos|*.jpg;*.jpeg;*.png;*.heic;*.heif;*.gif;*.webp;*.bmp;*.mp4;*.mov;*.m4v;*.3gp|Todos los archivos|*.*",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
+        };
+        return dialog.ShowDialog(this) == true ? dialog.FileNames : [];
     }
 
     private async void OnThumbnailRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)

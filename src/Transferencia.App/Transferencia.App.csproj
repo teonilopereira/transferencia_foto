@@ -9,18 +9,21 @@
     <AssemblyName>Transferencia</AssemblyName>
     <RootNamespace>Transferencia.App</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>Transferencia de fotos</Product>
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Magick.NET-Q8-x64" Version="15.1.2" />
     <PackageReference Include="MediaDevices" Version="2.0.0" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="ui\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- La interfaz va dentro del .exe (ver UiFiles.cs): el ejecutable es un único archivo. -->
+    <EmbeddedResource Include="ui\*" LogicalName="ui/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
