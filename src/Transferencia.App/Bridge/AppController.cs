@@ -1,0 +1,305 @@
+using System.IO;
+using System.Text.Json;
+using Transferencia.App.Devices;
+using Transferencia.App.Services;
+
+namespace Transferencia.App.Bridge;
+
+/// <summary>
+/// Une la interfaz (mensajes JSON) con los servicios. Handle() se llama en el hilo de la
+/// ventana; "send" debe poder llamarse desde cualquier hilo.
+/// </summary>
+public sealed class AppController : IDisposable
+{
+    private static readonly string SettingsFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Transferencia", "settings.json");
+
+    private readonly IDeviceAdapter _device;
+    private readonly Action<object> _send;
+    private readonly Func<string, string?> _pickFolder;
+    private readonly ScanService _scan;
+    private readonly TransferService _transfer;
+    private readonly CancellationTokenSource _life = new();
+    private CancellationTokenSource? _scanCts, _jobCts;
+    private DeviceState _state = new(DeviceStatus.None);
+    private volatile bool _transferring, _scanDone;
+    private bool _started;
+    private string _dest;
+
+    public ThumbnailService Thumbs { get; }
+
+    public AppController(IDeviceAdapter device, Action<object> send, Func<string, string?> pickFolder)
+    {
+        _device = device;
+        _send = send;
+        _pickFolder = pickFolder;
+        _scan = new ScanService(device);
+        _transfer = new TransferService(device);
+        Thumbs = new ThumbnailService(device);
+        _dest = LoadDestination();
+    }
+
+    public void Handle(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            switch (root.GetProperty("type").GetString())
+            {
+                case "ready":
+                    SendDestination();
+                    if (!_started) { _started = true; _ = WatchLoop(); }
+                    else Replay();
+                    break;
+                case "rescan":
+                    if (_state.Status == DeviceStatus.Connected && !_transferring) StartScan();
+                    break;
+                case "openFolder":
+                    OpenFolder(root.GetProperty("folderId").GetString() ?? "");
+                    break;
+                case "openAll":
+                    OpenAll(root.GetProperty("kind").GetString() == "video" ? "video" : "photo");
+                    break;
+                case "pickDestination":
+                    var picked = _pickFolder(_dest);
+                    if (picked != null) { _dest = picked; SaveDestination(); SendDestination(); }
+                    break;
+                case "startTransfer":
+                    StartTransfer(Strings(root, "folderIds"), Strings(root, "fileIds"),
+                        root.TryGetProperty("fromFolderId", out var from) ? from.GetString() : null,
+                        root.TryGetProperty("mode", out var mode) && mode.GetString() == "move");
+                    break;
+                case "cancelTransfer":
+                    _jobCts?.Cancel();
+                    break;
+            }
+        }
+        catch (Exception ex) { Error(ex.Message); }
+    }
+
+    // ---- dispositivo -------------------------------------------------------
+
+    private async Task WatchLoop()
+    {
+        var ct = _life.Token;
+        var first = true;
+        while (!ct.IsCancellationRequested)
+        {
+            if (!_transferring)
+            {
+                DeviceState st;
+                try { st = await Task.Run(_device.GetState); }
+                catch { st = new DeviceState(DeviceStatus.None); }
+
+                if (first || st != _state)
+                {
+                    var statusChanged = first || st.Status != _state.Status;
+                    _state = st;
+                    first = false;
+                    SendDevice();
+                    if (statusChanged)
+                    {
+                        if (st.Status == DeviceStatus.Connected) StartScan();
+                        else { _scanCts?.Cancel(); _scan.Clear(); Thumbs.Clear(); }
+                    }
+                }
+            }
+            try { await Task.Delay(2000, ct); } catch { break; }
+        }
+    }
+
+    private void SendDevice() => _send(new
+    {
+        type = "device",
+        state = _state.Status.ToString().ToLowerInvariant(),
+        name = _state.Name,
+        kind = _state.Kind,
+        usedBytes = _state.UsedBytes,
+        totalBytes = _state.TotalBytes
+    });
+
+    private void Replay()
+    {
+        SendDevice();
+        if (_state.Status != DeviceStatus.Connected) return;
+        _send(new { type = "scanStarted" });
+        foreach (var f in _scan.All()) _send(FolderMessage(f));
+        if (_scanDone) _send(new { type = "scanDone" });
+    }
+
+    // ---- carpetas ----------------------------------------------------------
+
+    private void StartScan()
+    {
+        _scanCts?.Cancel();
+        var cts = _scanCts = new CancellationTokenSource();
+        _scanDone = false;
+        _send(new { type = "scanStarted" });
+        Task.Run(() =>
+        {
+            try
+            {
+                _scan.Scan(f => { if (!cts.IsCancellationRequested) _send(FolderMessage(f)); }, cts.Token);
+            }
+            catch (OperationCanceledException) { return; }
+            catch (Exception ex)
+            {
+                if (cts.IsCancellationRequested) return;
+                Error("No se pudo leer el teléfono: " + ex.Message);
+            }
+            if (cts.IsCancellationRequested) return;
+            _scanDone = true;
+            _send(new { type = "scanDone" });
+        });
+    }
+
+    private static object FolderMessage(FolderInfo f) => new
+    {
+        type = "folder",
+        id = f.Path,
+        name = f.Name,
+        path = f.Path.Trim('\\', '/').Replace("\\", " › ").Replace("/", " › "),
+        photos = f.Photos,
+        videos = f.Videos,
+        bytes = f.Bytes,
+        preview = f.Files.Where(x => x.Kind == "photo").Take(3).Select(x => x.Path).ToArray()
+    };
+
+    private void OpenFolder(string folderId)
+    {
+        var f = _scan.Get(folderId);
+        if (f == null) { Error("No se encontró la carpeta. Probá volver a buscar."); return; }
+        _send(new
+        {
+            type = "files",
+            folderId,
+            items = f.Files.Select(x => new { id = x.Path, name = x.Name, bytes = x.Size, kind = x.Kind }).ToArray()
+        });
+    }
+
+    /// <summary>Todas las fotos (o todos los videos) del teléfono, sin importar la carpeta.</summary>
+    private void OpenAll(string kind) => _send(new
+    {
+        type = "files",
+        folderId = "@" + kind,
+        items = _scan.All().SelectMany(f => f.Files).Where(x => x.Kind == kind)
+            .Select(x => new { id = x.Path, name = x.Name, bytes = x.Size, kind = x.Kind }).ToArray()
+    });
+
+    // ---- copiar ------------------------------------------------------------
+
+    private void StartTransfer(List<string> folderIds, List<string> fileIds, string? fromFolderId, bool move)
+    {
+        var modeName = move ? "move" : "copy";
+        if (_transferring) return;
+        if (_state.Status != DeviceStatus.Connected) { Error("El teléfono no está conectado."); return; }
+        if (string.IsNullOrWhiteSpace(_dest)) { Error("Elegí primero una carpeta de destino."); return; }
+
+        var items = new List<TransferItem>();
+        foreach (var id in folderIds)
+        {
+            if (_scan.Get(id) is not { } f) continue;
+            var dir = Path.Combine(_dest, DestinationNamer.Sanitize(f.Name));
+            items.AddRange(f.Files.Select(x => new TransferItem(x.Path, x.Name, x.Size, x.Modified, dir)));
+        }
+        if (fileIds.Count > 0)
+        {
+            // Los archivos sueltos pueden venir de una carpeta o de las vistas "Fotos" / "Videos".
+            var wanted = fileIds.ToHashSet();
+            IReadOnlyList<FolderInfo> sources = fromFolderId != null && _scan.Get(fromFolderId) is { } src ? [src] : _scan.All();
+            items.AddRange(sources.SelectMany(f => f.Files).Where(x => wanted.Contains(x.Path))
+                .Select(x => new TransferItem(x.Path, x.Name, x.Size, x.Modified, _dest)));
+        }
+        if (items.Count == 0) { Error("No hay nada seleccionado para transferir."); return; }
+
+        var total = items.Sum(x => x.Size);
+        try { Directory.CreateDirectory(_dest); }
+        catch (Exception ex) { Error("No se puede usar la carpeta de destino: " + ex.Message); return; }
+        try
+        {
+            var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(_dest))!);
+            if (drive.AvailableFreeSpace < total + 50L * 1024 * 1024)
+            {
+                Error("No hay espacio suficiente en el disco de destino.");
+                return;
+            }
+        }
+        catch { /* rutas de red: no se puede medir el espacio, se intenta igual */ }
+
+        _transferring = true;
+        var cts = _jobCts = new CancellationTokenSource();
+        _send(new { type = "transferStarted", mode = modeName, totalFiles = items.Count, totalBytes = total });
+        Task.Run(() =>
+        {
+            TransferResult r;
+            try
+            {
+                r = _transfer.Run(items, (n, b, name) => _send(new
+                {
+                    type = "transferProgress", doneFiles = n, doneBytes = b, current = name
+                }), cts.Token, move);
+            }
+            catch (Exception ex) { r = new TransferResult(false, 0, [], [new ItemIssue("Transferencia", ex.Message)], []); }
+            finally { _transferring = false; }
+
+            // Lo que se movió ya no está en el teléfono: se actualizan las carpetas sin volver a recorrerlo.
+            if (r.Deleted.Count > 0)
+            {
+                _scan.RemoveFiles(r.Deleted);
+                Replay();
+            }
+
+            _send(new
+            {
+                type = "transferDone",
+                mode = modeName,
+                cancelled = r.Cancelled,
+                copied = r.Copied,
+                moved = r.Deleted.Count,
+                skipped = r.Skipped,
+                failed = r.Failed
+            });
+        });
+    }
+
+    // ---- destino -----------------------------------------------------------
+
+    private void SendDestination() => _send(new { type = "destination", path = _dest });
+
+    private static string LoadDestination()
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(SettingsFile));
+            var p = doc.RootElement.GetProperty("destination").GetString();
+            if (!string.IsNullOrWhiteSpace(p)) return p;
+        }
+        catch { }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Teléfono");
+    }
+
+    private void SaveDestination()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
+            File.WriteAllText(SettingsFile, JsonSerializer.Serialize(new { destination = _dest }));
+        }
+        catch { }
+    }
+
+    private void Error(string message) => _send(new { type = "error", message });
+
+    private static List<string> Strings(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var arr) && arr.ValueKind == JsonValueKind.Array
+            ? arr.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToList()
+            : [];
+
+    public void Dispose()
+    {
+        _life.Cancel();
+        _scanCts?.Cancel();
+        _jobCts?.Cancel();
+    }
+}

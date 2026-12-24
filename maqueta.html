@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transferencia de fotos</title>
+<style>
+:root{
+  --bg:#08080b;--bg2:#0e0e13;--panel:#121218;--card:#17171f;--card2:#1c1c26;
+  --line:#25252f;--line2:#33333f;--text:#f4f4f7;--mut:#8b8b9a;--mut2:#5f5f6c;
+  --acc:#e5173f;--acc2:#ff4569;--accglow:#e5173f55;--accbg:#2a0f18;--ok:#2ecc71;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 500px at 85% -10%,#e5173f22,transparent 60%),radial-gradient(700px 400px at -10% 110%,#7f1d3a22,transparent 60%),var(--bg);
+  color:var(--text);font:14px/1.4 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;-webkit-font-smoothing:antialiased}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.win{width:100%;max-width:1180px;height:740px;background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 30px 80px #000c,0 0 0 1px #ffffff05 inset;display:flex;overflow:hidden;position:relative}
+
+/* sidebar */
+aside{width:250px;background:linear-gradient(180deg,var(--bg2),var(--panel));border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.2px}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--acc2),#8a0f2b);display:grid;place-items:center;box-shadow:0 6px 18px var(--accglow);font-size:17px}
+.devcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.devcard::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--acc),transparent)}
+.devrow{display:flex;gap:10px;align-items:center}
+.phone{width:38px;height:38px;border-radius:11px;background:var(--accbg);color:var(--acc2);display:grid;place-items:center;font-size:19px}
+.devrow b{display:block;font-size:14px}
+.live{display:flex;align-items:center;gap:6px;color:var(--ok);font-size:12px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #2ecc7188;animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 7px #2ecc7100}100%{box-shadow:0 0 0 0 #2ecc7100}}
+.stor{margin-top:14px;font-size:12px;color:var(--mut)}
+.stor .bar{height:6px;border-radius:6px;background:var(--bg);margin:6px 0;overflow:hidden;display:flex}
+.stor .bar i:nth-child(1){background:var(--acc);width:42%}
+.stor .bar i:nth-child(2){background:#ff8fa3;width:18%}
+.stor .bar i:nth-child(3){background:#4a4a58;width:12%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}
+.legend span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--c)}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--mut);cursor:pointer;transition:.15s}
+nav a:hover{background:var(--card);color:var(--text)}
+nav a.on{background:var(--accbg);color:var(--acc2);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+nav small{margin-left:auto;font-size:11px;background:var(--bg);padding:1px 8px;border-radius:10px;color:var(--mut)}
+.tip{margin-top:auto;font-size:12px;color:var(--mut);background:var(--card);border:1px dashed var(--line2);border-radius:12px;padding:12px;line-height:1.5}
+.tip b{color:var(--text)}
+
+/* main */
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:18px 24px 6px}
+.top h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.crumb{color:var(--mut);font-size:13px;display:flex;gap:8px;align-items:center}
+.crumb a{color:var(--acc2);cursor:pointer;display:flex;align-items:center;gap:4px}
+.crumb a:hover{text-decoration:underline}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--mut);width:210px}
+.dots{color:var(--mut2);letter-spacing:6px;margin-left:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:14px}
+.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--accbg);color:var(--acc2)}
+.stat:nth-child(3) .ic{background:linear-gradient(135deg,var(--acc),#8a0f2b);color:#fff;box-shadow:0 6px 16px var(--accglow)}
+.stat b{font-size:22px;font-weight:700;letter-spacing:-.4px;display:block;line-height:1.1}
+.stat span{color:var(--mut);font-size:12px}
+.tools{display:flex;gap:8px;align-items:center;padding:4px 24px 10px;flex-wrap:wrap}
+.tools .dest{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--mut);font-size:12px}
+.tools .dest b{color:var(--text);font-weight:500;background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:9px}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+button:hover:not(:disabled){border-color:var(--acc);background:var(--accbg)}
+button:disabled{opacity:.35;cursor:default}
+button.pri{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;font-weight:600;box-shadow:0 6px 18px var(--accglow)}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:linear-gradient(135deg,var(--acc2),var(--acc))}
+section{flex:1;overflow:auto;padding:4px 24px 90px}
+section::-webkit-scrollbar{width:10px}section::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:2px solid var(--panel)}
+
+/* folder cards */
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.fcard{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.fcard:hover{transform:translateY(-3px);border-color:#5a1d2e;box-shadow:0 14px 30px #0008}
+.fcard.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accglow),0 14px 30px #0008}
+.fcard.cut{opacity:.4}
+.mos{height:122px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;position:relative}
+.mos div:first-child{grid-row:span 2}
+.mos::after{content:"";position:absolute;inset:auto 0 0 0;height:50px;background:linear-gradient(transparent,var(--card))}
+.ph{background:var(--g);position:relative;overflow:hidden}
+.ph::before{content:"";position:absolute;width:46%;aspect-ratio:1;border-radius:50%;right:12%;top:14%;background:#fff3;filter:blur(1px)}
+.ph::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:60%;background:#0006;border-radius:50% 50% 0 0}
+.ck{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#000a;border:2px solid #fff8;display:grid;place-items:center;color:transparent;z-index:2;font-size:13px;backdrop-filter:blur(4px)}
+.fcard.sel .ck{background:var(--acc);border-color:var(--acc);color:#fff}
+.fbody{padding:2px 16px 16px;position:relative;z-index:1}
+.fname{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px}
+.fname svg{color:var(--acc2)}
+.fpath{color:var(--mut2);font-size:12px;margin:2px 0 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text)}
+.chip svg{color:var(--mut)}
+.chip.sz{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;font-weight:700}
+.open{margin-top:14px;width:100%;justify-content:center;padding:7px;font-size:12px;color:var(--mut)}
+
+/* file grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.item{position:relative;border:1.5px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;background:var(--card);transition:.15s;animation:in .35s both}
+.item:hover{transform:translateY(-2px);border-color:#5a1d2e}
+.item .th{aspect-ratio:1}
+.item .nm{padding:7px 10px 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sz{padding:0 10px 8px;font-size:11px;color:var(--mut)}
+.item.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accglow)}
+.item.cut{opacity:.4}
+.item .ck{top:8px;right:auto;left:8px;width:22px;height:22px;opacity:0}
+.item:hover .ck,.item.sel .ck{opacity:1}
+.vtag{position:absolute;right:8px;bottom:50px;background:#000c;font-size:11px;padding:2px 7px;border-radius:6px;display:flex;gap:4px;align-items:center;z-index:2}
+.play{position:absolute;inset:0 0 40px;display:grid;place-items:center;z-index:1}
+.play span{width:38px;height:38px;border-radius:50%;background:#000a;display:grid;place-items:center;backdrop-filter:blur(4px)}
+
+/* floating selection bar */
+.float{position:absolute;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.25s;background:#1d1d27ee;backdrop-filter:blur(14px);border:1px solid var(--line2);border-radius:16px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 18px 50px #000c;white-space:nowrap}
+.float.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.float .info b{color:var(--acc2)}
+.float .info{font-size:13px}
+.float small{color:var(--mut);display:block;font-size:11px}
+
+.modal{position:absolute;inset:0;background:#000b;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.show{display:flex}
+.box{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:24px;width:min(460px,100%);box-shadow:0 30px 80px #000}
+.box h3{font-size:17px}
+.prog{height:10px;background:var(--bg);border-radius:8px;overflow:hidden;margin:16px 0}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 14px var(--accglow);transition:width .2s}
+.steps{color:var(--mut);font-size:13px;line-height:2}
+.steps .d{color:var(--text)}
+@media(max-width:820px){aside{display:none}.win{height:auto;min-height:640px}.stats{grid-template-columns:1fr}.search{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></symbol>
+ <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+ <symbol id="cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4 8 15.5M20 20 8 8.5"/></symbol>
+ <symbol id="paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 10v7m-3-3 3 3 3-3"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+ <symbol id="all" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="win">
+  <aside>
+    <div class="brand"><div class="logo"><svg class="i"><use href="#photo"/></svg></div>Transferencia</div>
+    <div class="devcard">
+      <div class="devrow"><div class="phone"><svg class="i"><use href="#phone"/></svg></div>
+        <div><b>Galaxy A54</b><span class="live"><i></i>Conectado · USB</span></div></div>
+      <div class="stor"><div style="display:flex;justify-content:space-between"><span>Almacenamiento</span><span>72 / 128 GB</span></div>
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="legend"><span style="--c:var(--acc)">Fotos</span><span style="--c:#ff8fa3">Videos</span><span style="--c:#4a4a58">Otros</span></div></div>
+    </div>
+    <nav>
+      <a class="on"><svg class="i"><use href="#folder"/></svg>Carpetas<small id="nF">6</small></a>
+      <a><svg class="i"><use href="#photo"/></svg>Todas las fotos<small id="nP"></small></a>
+      <a><svg class="i"><use href="#video"/></svg>Todos los videos<small id="nV"></small></a>
+    </nav>
+    <div class="tip"><b>iPhone:</b> desbloquealo y tocá «Confiar». Si usás iCloud, descargá antes los originales.</div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div><h1 id="h1">Carpetas</h1><div class="crumb" id="crumb"></div></div>
+      <div class="search"><svg class="i"><use href="#search"/></svg>Buscar…</div>
+      <span class="dots">– ▢ ✕</span>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <button id="bAll"><svg class="i"><use href="#all"/></svg>Seleccionar todo</button>
+      <span class="dest">Destino <b>C:\Users\Usuario\Imágenes\Teléfono</b><button>Cambiar</button></span>
+    </div>
+    <section><div id="view"></div></section>
+
+    <div class="float" id="float">
+      <div class="info"><b id="fN">0</b> seleccionados<small id="fS"></small></div>
+      <button id="bCopy"><svg class="i"><use href="#copy"/></svg>Copiar</button>
+      <button id="bCut"><svg class="i"><use href="#cut"/></svg>Cortar</button>
+      <button id="bPaste" class="pri"><svg class="i"><use href="#paste"/></svg>Pegar<span id="clipN"></span></button>
+    </div>
+  </main>
+
+  <div class="modal" id="modal"><div class="box">
+    <h3 id="mt">Copiando…</h3>
+    <div class="prog"><i id="pb"></i></div>
+    <div class="steps" id="steps"></div>
+    <div style="text-align:right;margin-top:14px"><button id="mx">Cancelar</button></div>
+  </div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ico=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+const pal=[[350,12],[10,330],[340,20],[0,350],[355,15],[20,340],[330,5],[5,355]];
+const g=(k,s=0)=>{const [a,b]=pal[(k+s)%8];return `linear-gradient(135deg,hsl(${a} 75% 52%),hsl(${b} 65% 20%))`};
+const folders=[
+ {n:'Cámara',p:'DCIM/Camera',ph:842,vi:63,gb:11.4},
+ {n:'Capturas de pantalla',p:'Pictures/Screenshots',ph:310,vi:0,gb:0.38},
+ {n:'WhatsApp Images',p:'WhatsApp/Media/Images',ph:1260,vi:0,gb:1.9},
+ {n:'WhatsApp Video',p:'WhatsApp/Media/Video',ph:0,vi:148,gb:6.7},
+ {n:'Viaje a Bariloche',p:'DCIM/Bariloche',ph:215,vi:27,gb:4.2},
+ {n:'Descargas',p:'Download',ph:54,vi:9,gb:1.1},
+];
+const fmt=gb=>gb>=1?gb.toFixed(1).replace('.',',')+' GB':Math.round(gb*1024)+' MB';
+const num=n=>n.toLocaleString('es');
+let view='folders',cur=null,clip=null,sel=new Set();
+const sizeOf=i=>view==='folders'?folders[i].gb:fileMb(i)/1024;
+const isVid=i=>{const f=folders[cur];return f.vi>0&&(f.ph===0||i%5===4)};
+const fileMb=i=>isVid(i)?18+(i*7)%90:2+(i*3)%7;
+
+function stat(icn,val,lab){return `<div class="stat"><div class="ic">${icn}</div><div><b>${val}</b><span>${lab}</span></div></div>`}
+function render(){
+  const v=$('view');
+  let tp,tv,tg;
+  if(view==='folders'){
+    $('h1').textContent='Carpetas';
+    $('crumb').innerHTML='<span>Galaxy A54 › Almacenamiento interno</span>';
+    v.className='folders';
+    v.innerHTML=folders.map((f,i)=>`<div class="fcard ${sel.has(i)?'sel':''} ${clip&&clip.mode==='cut'&&clip.view==='folders'&&clip.ids.includes(i)?'cut':''}" data-i="${i}" style="animation-delay:${i*50}ms">
+      <div class="ck">${ico('check')}</div>
+      <div class="mos"><div class="ph" style="--g:${g(i)}"></div><div class="ph" style="--g:${g(i,3)}"></div><div class="ph" style="--g:${g(i,5)}"></div></div>
+      <div class="fbody"><div class="fname">${ico('folder')}${f.n}</div><div class="fpath">${f.p}</div>
+        <div class="chips"><span class="chip sz">${fmt(f.gb)}</span><span class="chip">${ico('photo')}${num(f.ph)} fotos</span><span class="chip">${ico('video')}${f.vi} videos</span></div>
+        <button class="open" data-open="${i}">Abrir carpeta</button></div></div>`).join('');
+    v.querySelectorAll('.fcard').forEach(c=>c.onclick=e=>{
+      if(e.target.dataset.open!==undefined){cur=+e.target.dataset.open;sel=new Set();view='files';render();return}
+      const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);render()});
+    tp=folders.reduce((a,f)=>a+f.ph,0);tv=folders.reduce((a,f)=>a+f.vi,0);tg=folders.reduce((a,f)=>a+f.gb,0);
+  } else {
+    const f=folders[cur];
+    $('h1').textContent=f.n;
+    $('crumb').innerHTML=`<a id="back">${ico('back')}Carpetas</a><span>› ${f.p}</span>`;
+    $('back').onclick=()=>{view='folders';sel=new Set();render()};
+    v.className='grid';
+    const n=Math.min(f.ph+f.vi,30);let h='';
+    for(let i=0;i<n;i++){
+      const vid=isVid(i);
+      h+=`<div class="item ${sel.has(i)?'sel':''} ${clip&&clip.mode==='cut'&&clip.view==='files'&&clip.cur===cur&&clip.ids.includes(i)?'cut':''}" data-i="${i}" style="animation-delay:${i*20}ms">
+        <div class="ck">${ico('check')}</div>
+        ${vid?`<span class="vtag">0:${String((10+i*3)%60).padStart(2,'0')}</span><div class="play"><span>${ico('play')}</span></div>`:''}
+        <div class="th ph" style="--g:${g(i,cur)}"></div>
+        <div class="nm">${vid?'VID':'IMG'}_2026${String(1+i%12).padStart(2,'0')}${String(10+i).padStart(2,'0')}.${vid?'mp4':'jpg'}</div><div class="sz">${fileMb(i)} MB</div></div>`;
+    }
+    v.innerHTML=h;
+    v.querySelectorAll('.item').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);render()});
+    tp=f.ph;tv=f.vi;tg=f.gb;
+  }
+  $('stats').innerHTML=stat(ico('photo'),num(tp),'fotos')+stat(ico('video'),num(tv),'videos')+stat(ico('folder'),fmt(tg),view==='folders'?'peso total':'peso de la carpeta');
+  const P=folders.reduce((a,f)=>a+f.ph,0),V=folders.reduce((a,f)=>a+f.vi,0);
+  $('nF').textContent=folders.length;$('nP').textContent=num(P);$('nV').textContent=num(V);
+  const n=sel.size;
+  let gbSel=0;sel.forEach(i=>gbSel+=sizeOf(i));
+  $('fN').textContent=n;
+  $('fS').textContent=n?'Total: '+fmt(gbSel):'';
+  $('bCopy').disabled=$('bCut').disabled=!n;
+  $('bPaste').disabled=!clip;
+  $('clipN').textContent=clip?` (${clip.ids.length})`:'';
+  $('float').classList.toggle('show',n>0||!!clip);
+}
+function setClip(mode){clip={mode,ids:[...sel],view,cur};render()}
+$('bCopy').onclick=()=>setClip('copy');
+$('bCut').onclick=()=>setClip('cut');
+$('bAll').onclick=()=>{
+  const max=view==='folders'?folders.length:Math.min(folders[cur].ph+folders[cur].vi,30);
+  sel=sel.size===max?new Set():new Set([...Array(max).keys()]);render()};
+let timer;
+$('bPaste').onclick=()=>{
+  const move=clip.mode==='cut',n=clip.ids.length,what=clip.view==='folders'?'carpetas':'archivos';
+  $('modal').classList.add('show');
+  $('mt').textContent=(move?'Moviendo ':'Copiando ')+n+' '+what+'…';
+  let p=0;$('pb').style.width='0';
+  const row=(t,s,d)=>`<div class="${s}">${d} ${t}</div>`;
+  const draw=p=>{
+    const st=(a,b)=>p>=b?'✅':(p>=a?'⏳':'▫️'),cl=(a)=>p>=a?'d':'';
+    let h=row('1. Copiando a la computadora',cl(33),st(0,33))+row('2. Verificando tamaño e integridad',cl(66),st(33,66));
+    if(move)h+=row('3. Borrando original del teléfono',cl(100),st(66,100));
+    $('steps').innerHTML=h;};
+  draw(0);
+  timer=setInterval(()=>{p+=3;$('pb').style.width=Math.min(p,100)+'%';draw(p);
+    if(p>=100){clearInterval(timer);$('mt').textContent='Listo: '+n+' '+what+' transferidos';$('mx').textContent='Cerrar';
+      if(move&&clip.view==='folders'){const ids=new Set(clip.ids);const keep=folders.filter((_,i)=>!ids.has(i));folders.length=0;folders.push(...keep)}
+      sel=new Set();clip=null;render();}
+  },90);
+};
+$('mx').onclick=()=>{clearInterval(timer);$('modal').classList.remove('show');$('mx').textContent='Cancelar';render()};
+render();
+</script>
+</body>
+</html>

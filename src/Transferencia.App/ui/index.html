@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transferencia de fotos</title>
+<style>
+:root{
+  --bg:#08080b;--bg2:#0e0e13;--panel:#121218;--card:#17171f;--card2:#1c1c26;
+  --line:#25252f;--line2:#33333f;--text:#f4f4f7;--mut:#8b8b9a;--mut2:#5f5f6c;
+  --acc:#e5173f;--acc2:#ff4569;--accglow:#e5173f55;--accbg:#2a0f18;--ok:#2ecc71;--warn:#f5a524;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.win{width:100%;height:100vh;background:radial-gradient(900px 500px at 90% -20%,#e5173f1c,transparent 60%),var(--panel);display:flex;overflow:hidden;position:relative}
+[hidden]{display:none!important}
+
+/* barra lateral */
+aside{width:250px;flex:none;background:linear-gradient(180deg,var(--bg2),var(--panel));border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.2px}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--acc2),#8a0f2b);display:grid;place-items:center;box-shadow:0 6px 18px var(--accglow);font-size:17px}
+.devcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.devcard::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--acc),transparent)}
+.devrow{display:flex;gap:10px;align-items:center;min-width:0}
+.devrow>div:last-child{min-width:0}
+.phone{width:38px;height:38px;flex:none;border-radius:11px;background:var(--accbg);color:var(--acc2);display:grid;place-items:center;font-size:19px}
+.devrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--mut2)}
+.live.ok{color:var(--ok)}
+.live.ok i{background:var(--ok);animation:p 2s infinite}
+.live.warn{color:var(--warn)}
+.live.warn i{background:var(--warn)}
+@keyframes p{0%{box-shadow:0 0 0 0 #2ecc7188}70%{box-shadow:0 0 0 7px #2ecc7100}100%{box-shadow:0 0 0 0 #2ecc7100}}
+.stor{margin-top:14px;font-size:12px;color:var(--mut)}
+.stor .bar{height:6px;border-radius:6px;background:var(--bg);margin:6px 0;overflow:hidden;display:flex}
+.stor .bar i:nth-child(1){background:var(--acc)}
+.stor .bar i:nth-child(2){background:#4a4a58}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}
+.legend span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--c)}
+nav{display:flex;flex-direction:column;gap:4px}
+nav div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--mut);cursor:pointer;transition:.15s}
+nav div:hover:not(.on){background:var(--card);color:var(--text)}
+nav div.on{background:var(--accbg);color:var(--acc2);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+nav small{margin-left:auto;font-size:11px;background:var(--bg);padding:1px 8px;border-radius:10px;color:var(--mut);font-weight:400}
+.tip{margin-top:auto;font-size:12px;color:var(--mut);background:var(--card);border:1px dashed var(--line2);border-radius:12px;padding:12px;line-height:1.5}
+.tip b{color:var(--text)}
+
+/* principal */
+main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.top{display:flex;align-items:center;gap:12px;padding:18px 24px 6px}
+.top>div{min-width:0}
+.top h1{font-size:22px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb{color:var(--mut);font-size:13px;display:flex;gap:8px;align-items:center;min-height:20px}
+.crumb a{color:var(--acc2);cursor:pointer;display:flex;align-items:center;gap:4px;flex:none}
+.crumb a:hover{text-decoration:underline}
+.crumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spin{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--acc2);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:14px;min-width:0}
+.stat .ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--accbg);color:var(--acc2)}
+.stat:nth-child(3) .ic{background:linear-gradient(135deg,var(--acc),#8a0f2b);color:#fff;box-shadow:0 6px 16px var(--accglow)}
+.stat b{font-size:22px;font-weight:700;letter-spacing:-.4px;display:block;line-height:1.1}
+.stat span{color:var(--mut);font-size:12px}
+.tools{display:flex;gap:8px;align-items:center;padding:4px 24px 10px;flex-wrap:wrap}
+.tools .dest{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--mut);font-size:12px;min-width:0}
+.tools .dest b{color:var(--text);font-weight:500;background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:9px;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+button:hover:not(:disabled){border-color:var(--acc);background:var(--accbg)}
+button:disabled{opacity:.35;cursor:default}
+button.pri{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;font-weight:600;box-shadow:0 6px 18px var(--accglow)}
+button.pri:hover:not(:disabled){filter:brightness(1.1);background:linear-gradient(135deg,var(--acc2),var(--acc))}
+section{flex:1;overflow:auto;padding:4px 24px 90px}
+section::-webkit-scrollbar{width:10px}section::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:2px solid var(--panel)}
+.empty{color:var(--mut);text-align:center;padding:60px 20px}
+.cut{opacity:.4}
+
+/* tarjetas de carpeta */
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.fcard{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.fcard:hover{transform:translateY(-3px);border-color:#5a1d2e;box-shadow:0 14px 30px #0008}
+.fcard.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accglow),0 14px 30px #0008}
+.mos{height:122px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;position:relative}
+.mos div:first-child{grid-row:span 2}
+.mos::after{content:"";position:absolute;inset:auto 0 0 0;height:50px;background:linear-gradient(transparent,var(--card));z-index:2}
+.ph{background:var(--g);position:relative;overflow:hidden}
+.ph::before{content:"";position:absolute;width:46%;aspect-ratio:1;border-radius:50%;right:12%;top:14%;background:#fff3;filter:blur(1px)}
+.ph::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:60%;background:#0006;border-radius:50% 50% 0 0}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.ck{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:#000a;border:2px solid #fff8;display:grid;place-items:center;color:transparent;z-index:3;font-size:13px;backdrop-filter:blur(4px)}
+.sel>.ck{background:var(--acc);border-color:var(--acc);color:#fff}
+.fbody{padding:2px 16px 16px;position:relative;z-index:2}
+.fname{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px}
+.fname span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fname svg{color:var(--acc2)}
+.fpath{color:var(--mut2);font-size:12px;margin:2px 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12px;color:var(--text)}
+.chip svg{color:var(--mut)}
+.chip.sz{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;font-weight:700}
+.open{margin-top:14px;width:100%;justify-content:center;padding:7px;font-size:12px;color:var(--mut)}
+
+/* archivos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.item{position:relative;border:1.5px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;background:var(--card);transition:.15s;content-visibility:auto;contain-intrinsic-size:140px 190px}
+.item:hover{transform:translateY(-2px);border-color:#5a1d2e}
+.item .th{aspect-ratio:1}
+.item .nm{padding:7px 10px 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sz{padding:0 10px 8px;font-size:11px;color:var(--mut)}
+.item.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accglow)}
+.item .ck{top:8px;right:auto;left:8px;width:22px;height:22px;opacity:0}
+.item:hover .ck,.item.sel .ck{opacity:1}
+.play{position:absolute;inset:0 0 40px;display:grid;place-items:center;z-index:2;pointer-events:none}
+.play span{width:38px;height:38px;border-radius:50%;background:#000a;display:grid;place-items:center;backdrop-filter:blur(4px)}
+
+/* guía de conexión */
+.guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px}
+.gbox{max-width:480px;text-align:center}
+.gico{width:96px;height:96px;border-radius:28px;margin:0 auto 22px;display:grid;place-items:center;font-size:46px;color:#fff;background:linear-gradient(135deg,var(--acc2),#8a0f2b);box-shadow:0 0 0 0 var(--accglow);animation:gp 2.2s infinite}
+@keyframes gp{70%{box-shadow:0 0 0 22px #e5173f00}100%{box-shadow:0 0 0 0 #e5173f00}}
+.gbox h2{font-size:24px;letter-spacing:-.4px;margin-bottom:8px}
+.gbox p{color:var(--mut);margin-bottom:20px}
+.gtabs{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.gtabs button{border:0;background:none;padding:6px 18px;color:var(--mut)}
+.gtabs button.on{background:var(--accbg);color:var(--acc2);font-weight:600}
+.gbox ol{text-align:left;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.gbox li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 50px;position:relative;color:var(--text)}
+.gbox li::before{content:counter(s);position:absolute;left:14px;top:50%;translate:0 -50%;width:24px;height:24px;border-radius:50%;background:var(--accbg);color:var(--acc2);display:grid;place-items:center;font-weight:700;font-size:12px}
+.gbox li small{display:block;color:var(--mut)}
+
+/* barra flotante */
+.float{position:absolute;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.25s;background:#1d1d27ee;backdrop-filter:blur(14px);border:1px solid var(--line2);border-radius:16px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 18px 50px #000c;white-space:nowrap;z-index:5}
+.float.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.float .info b{color:var(--acc2)}
+.float .info{font-size:13px}
+.float small{color:var(--mut);display:block;font-size:11px}
+
+.modal{position:absolute;inset:0;background:#000b;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.show{display:flex}
+.box{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:24px;width:min(480px,100%);box-shadow:0 30px 80px #000}
+.box h3{font-size:17px}
+.prog{height:10px;background:var(--bg);border-radius:8px;overflow:hidden;margin:16px 0 10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 14px var(--accglow);transition:width .2s}
+.pinfo{color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:12px}
+.pinfo span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo span:last-child{flex:none}
+.sum{margin-top:14px;font-size:13px;color:var(--mut);max-height:190px;overflow:auto;line-height:1.7;user-select:text}
+.sum b{color:var(--text)}
+.sum .bad{color:#ff8fa3}
+.toast{position:absolute;left:24px;bottom:24px;max-width:420px;background:#2a0f18;border:1px solid var(--acc);color:#ffd5dc;border-radius:12px;padding:12px 16px;z-index:20;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media(max-width:900px){aside{display:none}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></symbol>
+ <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+ <symbol id="cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4 8 15.5M20 20 8 8.5"/></symbol>
+ <symbol id="paste"viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 10v7m-3-3 3 3 3-3"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol>
+ <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+ <symbol id="all" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+ <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="win">
+  <aside>
+    <div class="brand"><div class="logo"><svg class="i"><use href="#photo"/></svg></div>Transferencia</div>
+    <div class="devcard">
+      <div class="devrow"><div class="phone"><svg class="i"><use href="#phone"/></svg></div>
+        <div><b id="devName">Sin teléfono</b><span class="live" id="devLive"><i></i><span id="devState">Esperando conexión</span></span></div></div>
+      <div class="stor" id="stor" hidden><div style="display:flex;justify-content:space-between"><span>Almacenamiento</span><span id="storTxt"></span></div>
+        <div class="bar"><i id="barMedia"></i><i id="barOther"></i></div>
+        <div class="legend"><span style="--c:var(--acc)">Fotos y videos</span><span style="--c:#4a4a58">Otros</span></div></div>
+    </div>
+    <nav>
+      <div class="on" id="navF" data-nav="folders"><svg class="i"><use href="#folder"/></svg>Carpetas<small id="nF">0</small></div>
+      <div id="navP" data-nav="photo"><svg class="i"><use href="#photo"/></svg>Fotos<small id="nP">0</small></div>
+      <div id="navV" data-nav="video"><svg class="i"><use href="#video"/></svg>Videos<small id="nV">0</small></div>
+    </nav>
+    <div class="tip" id="tip"></div>
+  </aside>
+
+  <main>
+    <div id="content">
+      <div class="top"><div><h1 id="h1">Carpetas</h1><div class="crumb" id="crumb"></div></div></div>
+      <div class="stats" id="stats"></div>
+      <div class="tools">
+        <button id="bAll"><svg class="i"><use href="#all"/></svg>Seleccionar todo</button>
+        <button id="bScan"><svg class="i"><use href="#refresh"/></svg>Volver a buscar</button>
+        <span class="dest">Destino <b id="dest" title=""></b><button id="bDest">Cambiar</button></span>
+      </div>
+    </div>
+    <section id="scroll"><div id="view"></div></section>
+
+    <div class="guide" id="guide" hidden><div class="gbox">
+      <div class="gico"><svg class="i"><use href="#phone"/></svg></div>
+      <h2 id="gTitle"></h2><p id="gText"></p>
+      <div class="gtabs"><button id="tA">Android</button><button id="tI">iPhone</button></div>
+      <ol id="gA">
+        <li>Conectá el teléfono a la computadora con el cable USB.<small>Usá un cable de datos; algunos solo cargan.</small></li>
+        <li>Desbloqueá la pantalla del teléfono.</li>
+        <li>Tocá la notificación «Cargando por USB» y elegí «Transferencia de archivos».<small>En algunos teléfonos figura como «MTP» o «Transferir archivos».</small></li>
+      </ol>
+      <ol id="gI" hidden>
+        <li>Conectá el iPhone a la computadora con el cable.</li>
+        <li>Desbloquealo y tocá «Confiar» en el aviso «¿Confiar en esta computadora?».<small>Después ingresá el código del iPhone.</small></li>
+        <li>Si Windows no lo reconoce, instalá «Dispositivos Apple» desde Microsoft Store.<small>Las fotos guardadas solo en iCloud no aparecen: descargalas antes al iPhone.</small></li>
+      </ol>
+    </div></div>
+
+    <div class="float" id="float">
+      <div class="info"><b id="fN">0</b> <span id="fW">seleccionados</span><small id="fS"></small></div>
+      <button id="bCopy"><svg class="i"><use href="#copy"/></svg>Copiar</button>
+      <button id="bCut"><svg class="i"><use href="#cut"/></svg>Cortar</button>
+      <button id="bPaste" class="pri"><svg class="i"><use href="#paste"/></svg>Pegar en destino<span id="clipN"></span></button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <div class="modal" id="modal"><div class="box">
+    <h3 id="mt">Copiando…</h3>
+    <div class="prog"><i id="pb"></i></div>
+    <div class="pinfo"><span id="pCur"></span><span id="pNum"></span></div>
+    <div class="sum" id="sum"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button id="mx">Cancelar</button><button id="mok" class="pri" hidden>Mover</button></div>
+  </div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ico=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+const post=m=>window.chrome?.webview?.postMessage(m);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>n.toLocaleString('es');
+const fmt=b=>b>=1073741824?(b/1073741824).toFixed(1).replace('.',',')+' GB':b>=1048576?Math.round(b/1048576)+' MB':b>0?Math.max(1,Math.round(b/1024))+' KB':'0 KB';
+const thumb=p=>'https://thumbs.example/t?p='+encodeURIComponent(p);
+const pal=[[350,12],[10,330],[340,20],[0,350],[355,15],[20,340],[330,5],[5,355]];
+const g=k=>{const [a,b]=pal[k%8];return `linear-gradient(135deg,hsl(${a} 75% 52%),hsl(${b} 65% 20%))`};
+const img=p=>`<img loading="lazy" src="${esc(thumb(p))}" onerror="this.remove()" alt="">`;
+
+const S={device:{state:'none'},folders:[],view:'folders',cur:null,files:[],sel:new Set(),clip:null,scanning:false,job:null};
+const byId=id=>S.folders.find(f=>f.id===id);
+// Lo que se está viendo en la vista de archivos: una carpeta, o todas las fotos / todos los videos.
+function curInfo(){
+  if(S.view!=='files')return null;
+  if(S.cur==='@photo'||S.cur==='@video'){
+    const ph=S.cur==='@photo',n=S.files.length;
+    return {name:ph?'Fotos':'Videos',path:'Todas las carpetas',photos:ph?n:0,videos:ph?0:n,bytes:S.files.reduce((a,x)=>a+x.bytes,0),all:true};
+  }
+  return byId(S.cur);
+}
+function go(nav){
+  if(S.device.state!=='connected')return;
+  S.sel.clear();S.files=[];
+  if(nav==='folders'){S.view='folders';S.cur=null;renderAll();return}
+  S.view='files';S.cur='@'+nav;renderAll();
+  post({type:'openAll',kind:nav});
+}
+const isCut=id=>!!S.clip&&S.clip.mode==='move'&&S.clip.ids.has(id);
+
+/* ---------- dibujo ---------- */
+function card(f,i){
+  const pv=[0,1,2].map(k=>`<div class="ph" style="--g:${g(i+k*3)}">${f.preview[k]?img(f.preview[k]):''}</div>`).join('');
+  return `<div class="fcard ${S.sel.has(f.id)?'sel':''} ${isCut(f.id)?'cut':''}" data-i="${i}">
+    <div class="ck">${ico('check')}</div><div class="mos">${pv}</div>
+    <div class="fbody"><div class="fname">${ico('folder')}<span>${esc(f.name)}</span></div><div class="fpath">${esc(f.path)}</div>
+      <div class="chips"><span class="chip sz">${fmt(f.bytes)}</span><span class="chip">${ico('photo')}${num(f.photos)} fotos</span><span class="chip">${ico('video')}${num(f.videos)} videos</span></div>
+      <button class="open" data-open="1">Abrir carpeta</button></div></div>`;
+}
+function fileItem(x,i){
+  return `<div class="item ${S.sel.has(x.id)?'sel':''} ${isCut(x.id)?'cut':''}" data-i="${i}"><div class="ck">${ico('check')}</div>
+    ${x.kind==='video'?`<div class="play"><span>${ico('play')}</span></div>`:''}
+    <div class="th ph" style="--g:${g(i)}">${img(x.id)}</div>
+    <div class="nm" title="${esc(x.name)}">${esc(x.name)}</div><div class="sz">${fmt(x.bytes)}</div></div>`;
+}
+function stat(icn,val,lab){return `<div class="stat"><div class="ic">${icn}</div><div><b>${val}</b><span>${lab}</span></div></div>`}
+
+function renderAll(){
+  const on=S.device.state==='connected';
+  $('content').hidden=$('scroll').hidden=!on;
+  $('guide').hidden=on;
+  renderDevice();
+  if(!on){
+    const locked=S.device.state==='locked';
+    $('gTitle').textContent=locked?'Desbloqueá tu teléfono':'Conectá tu teléfono';
+    $('gText').textContent=locked?`Se detectó «${S.device.name||'el teléfono'}», pero todavía no permite ver los archivos.`:'Para ver tus fotos y videos, seguí estos pasos:';
+    if(locked)guideTab=S.device.kind==='iphone'?'i':'a';
+    showGuide();updateBar();return;
+  }
+  const v=$('view');
+  if(S.view==='folders'){
+    $('h1').textContent='Carpetas';
+    v.className='folders';
+    v.innerHTML=S.folders.map(card).join('');
+  }else{
+    const f=curInfo();
+    $('h1').textContent=f?f.name:'';
+    v.className='grid';
+    v.innerHTML=S.files.map(fileItem).join('');
+  }
+  $('scroll').scrollTop=0;
+  updateInfo();updateBar();
+}
+function updateInfo(){
+  const f=curInfo();
+  $('navF').classList.toggle('on',!(f&&f.all));
+  $('navP').classList.toggle('on',S.view==='files'&&S.cur==='@photo');
+  $('navV').classList.toggle('on',S.view==='files'&&S.cur==='@video');
+  const P=S.folders.reduce((a,x)=>a+x.photos,0),V=S.folders.reduce((a,x)=>a+x.videos,0),B=S.folders.reduce((a,x)=>a+x.bytes,0);
+  $('nF').textContent=num(S.folders.length);$('nP').textContent=num(P);$('nV').textContent=num(V);
+  $('stats').innerHTML=f
+    ?stat(ico('photo'),num(f.photos),'fotos')+stat(ico('video'),num(f.videos),'videos')+stat(ico('folder'),fmt(f.bytes),f.all?'peso total':'peso de la carpeta')
+    :stat(ico('photo'),num(P),'fotos')+stat(ico('video'),num(V),'videos')+stat(ico('folder'),fmt(B),'peso total');
+  const spin=S.scanning?'<i class="spin"></i>':'';
+  if(f){
+    $('crumb').innerHTML=`<a id="back">${ico('back')}Carpetas</a><span>› ${esc(f.path)}</span>`;
+    $('back').onclick=()=>{S.view='folders';S.cur=null;S.files=[];S.sel.clear();renderAll()};
+  }else{
+    $('crumb').innerHTML=spin+`<span>${S.scanning?'Buscando fotos y videos en el teléfono…':esc(S.device.name||'')+' · '+num(S.folders.length)+' carpetas'}</span>`;
+    if(!S.scanning&&!S.folders.length&&S.device.state==='connected')
+      $('view').innerHTML='<div class="empty" style="grid-column:1/-1">No se encontraron fotos ni videos en el teléfono.</div>';
+  }
+  renderStorage(B);
+}
+let guideTab='a';
+function showGuide(){
+  $('gA').hidden=guideTab!=='a';$('gI').hidden=guideTab!=='i';
+  $('tA').classList.toggle('on',guideTab==='a');$('tI').classList.toggle('on',guideTab==='i');
+}
+$('tA').onclick=()=>{guideTab='a';showGuide()};
+$('tI').onclick=()=>{guideTab='i';showGuide()};
+function renderDevice(){
+  const st=S.device.state;
+  $('tip').innerHTML=st==='connected'&&S.device.kind==='iphone'
+    ?'<b>iPhone:</b> en Ajustes › Fotos › «Transferir a Mac o PC» elegí «Mantener originales» para evitar errores. Las fotos que están solo en iCloud no aparecen.'
+    :'<b>Consejo:</b> mantené el teléfono desbloqueado y no desconectes el cable mientras se transfieren archivos.';
+  $('devName').textContent=st==='none'?'Sin teléfono':(S.device.name||'Teléfono');
+  $('devState').textContent=st==='connected'?'Conectado · USB':st==='locked'?'Bloqueado':'Esperando conexión';
+  $('devLive').className='live'+(st==='connected'?' ok':st==='locked'?' warn':'');
+  $('stor').hidden=!(st==='connected'&&S.device.totalBytes>0);
+}
+function renderStorage(mediaBytes){
+  const t=S.device.totalBytes||0,u=S.device.usedBytes||0;
+  if(!t)return;
+  const m=Math.min(mediaBytes,u);
+  $('storTxt').textContent=fmt(u)+' / '+fmt(t);
+  $('barMedia').style.width=(m/t*100)+'%';
+  $('barOther').style.width=((u-m)/t*100)+'%';
+}
+function selBytes(){
+  let b=0;
+  if(S.view==='folders')S.folders.forEach(f=>{if(S.sel.has(f.id))b+=f.bytes});
+  else S.files.forEach(x=>{if(S.sel.has(x.id))b+=x.bytes});
+  return b;
+}
+function updateBar(){
+  const on=S.device.state==='connected',n=S.sel.size;
+  $('fN').textContent=num(n);
+  $('fW').textContent=S.view==='folders'?(n===1?'carpeta seleccionada':'carpetas seleccionadas'):(n===1?'archivo seleccionado':'archivos seleccionados');
+  $('fS').textContent=n?'Total: '+fmt(selBytes()):(S.clip?(S.clip.mode==='move'?'Listo para mover':'Listo para copiar'):'');
+  $('bCopy').disabled=$('bCut').disabled=!n;
+  $('bPaste').disabled=!S.clip;
+  $('clipN').textContent=S.clip?` (${num(S.clip.count)})`:'';
+  $('float').classList.toggle('show',on&&(n>0||!!S.clip));
+}
+
+/* ---------- acciones ---------- */
+$('view').onclick=e=>{
+  const el=e.target.closest('.fcard,.item');if(!el)return;
+  const i=+el.dataset.i;
+  if(S.view==='folders'){
+    const f=S.folders[i];if(!f)return;
+    if(e.target.closest('[data-open]')){S.view='files';S.cur=f.id;S.files=[];S.sel.clear();renderAll();post({type:'openFolder',folderId:f.id});return}
+    S.sel.has(f.id)?S.sel.delete(f.id):S.sel.add(f.id);el.classList.toggle('sel',S.sel.has(f.id));
+  }else{
+    const x=S.files[i];if(!x)return;
+    S.sel.has(x.id)?S.sel.delete(x.id):S.sel.add(x.id);el.classList.toggle('sel',S.sel.has(x.id));
+  }
+  updateBar();
+};
+$('bAll').onclick=()=>{
+  const ids=(S.view==='folders'?S.folders:S.files).map(x=>x.id);
+  const all=ids.length>0&&ids.every(id=>S.sel.has(id));
+  S.sel=new Set(all?[]:ids);
+  $('view').querySelectorAll('.fcard,.item').forEach(el=>el.classList.toggle('sel',!all));
+  updateBar();
+};
+document.querySelector('nav').onclick=e=>{const d=e.target.closest('[data-nav]');if(d)go(d.dataset.nav)};
+$('bScan').onclick=()=>post({type:'rescan'});
+$('bDest').onclick=()=>post({type:'pickDestination'});
+function setClip(mode){
+  const ids=[...S.sel],folders=S.view==='folders';
+  S.clip={mode,ids:new Set(ids),count:ids.length,folderIds:folders?ids:[],fileIds:folders?[]:ids,fromFolderId:folders?null:S.cur};
+  S.sel.clear();
+  const list=folders?S.folders:S.files;
+  $('view').querySelectorAll('.fcard,.item').forEach(el=>{
+    el.classList.remove('sel');
+    const x=list[+el.dataset.i];
+    el.classList.toggle('cut',!!x&&isCut(x.id));
+  });
+  updateBar();
+}
+$('bCopy').onclick=()=>setClip('copy');
+$('bCut').onclick=()=>setClip('move');
+function startTransfer(){
+  const c=S.clip;if(!c)return;
+  post({type:'startTransfer',mode:c.mode,folderIds:c.folderIds,fileIds:c.fileIds,fromFolderId:c.fromFolderId});
+}
+$('bPaste').onclick=()=>{
+  const c=S.clip;if(!c)return;
+  if(c.mode!=='move'){startTransfer();return}
+  // Mover borra del teléfono: se pide confirmación antes de empezar.
+  const what=c.folderIds.length?(c.count===1?'carpeta':'carpetas'):(c.count===1?'archivo':'archivos');
+  $('mt').textContent=`¿Mover ${num(c.count)} ${what}?`;
+  $('pb').style.width='0';$('pCur').textContent='';$('pNum').textContent='';
+  $('sum').innerHTML=`<div>Se copiarán a <b>${esc($('dest').textContent)}</b> y después <b>se borrarán del teléfono</b>.</div><div>Cada archivo se borra solo si su copia es idéntica al original. Si algo falla, el original queda en el teléfono.</div>`;
+  $('mx').textContent='Cancelar';$('mx').disabled=false;$('mok').hidden=false;
+  $('modal').classList.add('show');
+};
+$('mok').onclick=()=>{$('mok').hidden=true;startTransfer()};
+$('mx').onclick=()=>{
+  if(S.job&&!S.job.done){post({type:'cancelTransfer'});$('mt').textContent='Cancelando…';$('mx').disabled=true}
+  else{$('modal').classList.remove('show');$('mok').hidden=true}
+};
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),6000)}
+
+/* ---------- mensajes de la app ---------- */
+let pendingCards=false;
+function on(m){
+  switch(m.type){
+    case 'device':{
+      const was=S.device.state;S.device=m;
+      if(m.state!=='connected'){S.folders=[];S.files=[];S.sel.clear();S.clip=null;S.view='folders';S.cur=null;S.scanning=false}
+      if(was!==m.state)renderAll();else{renderDevice();if(m.state==='connected')updateInfo()}
+      break}
+    case 'scanStarted':
+      S.folders=[];S.files=[];S.sel.clear();S.clip=null;S.view='folders';S.cur=null;S.scanning=true;renderAll();break;
+    case 'folder':
+      S.folders.push(m);
+      if(!pendingCards){pendingCards=true;setTimeout(()=>{pendingCards=false;
+        if(S.view==='folders'&&S.device.state==='connected'){
+          const v=$('view'),have=v.querySelectorAll('.fcard').length;
+          if(!have)v.innerHTML='';
+          v.insertAdjacentHTML('beforeend',S.folders.slice(have).map((f,k)=>card(f,have+k)).join(''));
+        }
+        updateInfo()},60)}
+      break;
+    case 'scanDone':S.scanning=false;updateInfo();break;
+    case 'files':if(m.folderId===S.cur){S.files=m.items;renderAll()}break;
+    case 'destination':$('dest').textContent=m.path;$('dest').title=m.path;break;
+    case 'transferStarted':
+      S.job={totalFiles:m.totalFiles,totalBytes:m.totalBytes,done:false};$('mok').hidden=true;
+      $('modal').classList.add('show');$('mt').textContent=`${m.mode==='move'?'Moviendo':'Copiando'} ${num(m.totalFiles)} ${m.totalFiles===1?'archivo':'archivos'}…`;
+      $('pb').style.width='0';$('pCur').textContent='';$('pNum').textContent='';$('sum').innerHTML='';
+      $('mx').textContent='Cancelar';$('mx').disabled=false;break;
+    case 'transferProgress':
+      if(!S.job)break;
+      $('pb').style.width=(S.job.totalBytes?Math.min(100,m.doneBytes/S.job.totalBytes*100):0)+'%';
+      $('pCur').textContent=m.current||'';
+      $('pNum').textContent=`${num(Math.min(m.doneFiles+1,S.job.totalFiles))} de ${num(S.job.totalFiles)} · ${fmt(m.doneBytes)} de ${fmt(S.job.totalBytes)}`;
+      break;
+    case 'transferDone':{
+      if(S.job)S.job.done=true;
+      const ok=!m.cancelled&&!m.failed.length,mv=m.mode==='move',w=mv?'Traslado':'Copia';
+      $('mt').textContent=m.cancelled?`${w} cancelad${mv?'o':'a'}`:ok?`${w} terminad${mv?'o':'a'}`:`${w} terminad${mv?'o':'a'} con errores`;
+      if(ok)$('pb').style.width='100%';
+      $('pCur').textContent='';$('pNum').textContent='';
+      let h=mv
+        ?`<div><b>${num(m.moved)}</b> ${m.moved===1?'archivo movido':'archivos movidos'} a <b>${esc($('dest').textContent)}</b> y borrados del teléfono tras verificar la copia.</div>`
+        :`<div><b>${num(m.copied)}</b> ${m.copied===1?'archivo copiado':'archivos copiados'} en <b>${esc($('dest').textContent)}</b></div>`;
+      if(m.skipped.length)h+=mv
+        ?`<div>De ellos, <b>${num(m.skipped.length)}</b> ya estaban en el destino: se comprobó que eran idénticos antes de borrarlos.</div>`
+        :`<div><b>${num(m.skipped.length)}</b> ya estaban en el destino y no se volvieron a copiar.</div>`;
+      if(m.cancelled)h+='<div>Los archivos que faltaban siguen en el teléfono; podés volver a intentarlo.</div>';
+      if(m.failed.length){
+        h+=`<div class="bad"><b style="color:inherit">${num(m.failed.length)}</b> con problemas (siguen en el teléfono):</div>`;
+        h+=m.failed.slice(0,50).map(x=>`<div class="bad">• ${esc(x.name)} — ${esc(x.reason)}</div>`).join('');
+        if(m.failed.length>50)h+=`<div class="bad">… y ${num(m.failed.length-50)} más</div>`;
+      }
+      $('sum').innerHTML=h;$('mx').textContent='Cerrar';$('mx').disabled=false;
+      if(!m.cancelled&&!m.failed.length)S.clip=null;
+      updateBar();break}
+    case 'error':toast(m.message);break;
+  }
+}
+window.chrome?.webview?.addEventListener('message',e=>on(e.data));
+renderAll();
+post({type:'ready'});
+</script>
+</body>
+</html>

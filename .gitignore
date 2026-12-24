@@ -1,0 +1,11 @@
+# Salida de compilación
+bin/
+obj/
+publish/
+dist/
+
+# Archivos locales del editor
+.vs/
+.vscode/
+.claude/
+*.user
