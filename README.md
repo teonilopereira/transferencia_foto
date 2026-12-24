@@ -1,9 +1,9 @@
 # Transferencia de fotos
 
-App de Windows para pasar fotos y videos del teléfono a la computadora. Funciona con **Android** e **iPhone**, de dos maneras:
+App de Windows para pasar fotos y videos del teléfono a la computadora. Funciona con **Android** e **iPhone**:
 
-- **Por cable USB:** ves las carpetas del teléfono, elegís qué copiar (o mover) y la app lo pasa a la carpeta que quieras, sin pisar nada y verificando cada archivo.
-- **Por Wi‑Fi (ideal para iPhone):** la computadora muestra un código QR, lo escaneás con el iPhone y mandás fotos y videos desde Safari. También sirve al revés: elegís fotos en la PC y las bajás al iPhone. No hace falta cable ni instalar nada en el iPhone.
+- **Por cable USB (la forma principal):** ves las carpetas del teléfono, elegís qué copiar (o mover) y la app lo pasa a la carpeta que quieras, sin pisar nada y verificando cada archivo.
+- **Por Wi‑Fi (opcional):** para cuando no tenés el cable o Windows no reconoce el iPhone. La computadora muestra un código QR, lo escaneás con el iPhone y mandás fotos y videos desde Safari. También sirve al revés: elegís fotos en la PC y las bajás al iPhone. No hace falta cable ni instalar nada en el iPhone.
 
 ## Descargar el ejecutable
 
@@ -20,7 +20,17 @@ Cuando se publique una versión con etiqueta (por ejemplo `v1.1.0`), los dos arc
 
 ## Usarla con un iPhone
 
-### Opción 1: por Wi‑Fi (recomendada)
+### Opción principal: por cable USB
+
+1. Conectá el iPhone con el cable, desbloquealo y tocá **Confiar** cuando pregunte «¿Confiar en esta computadora?».
+2. Si Windows no lo reconoce, instalá **Dispositivos Apple** (Apple Devices) desde Microsoft Store.
+3. Recomendado: en el iPhone, en **Ajustes › Fotos › Transferir a Mac o PC**, elegí **Mantener originales**. Así se evitan errores de copia.
+4. Las fotos que están solo en iCloud no aparecen por cable: descargalas antes al iPhone o usá la opción por Wi‑Fi.
+5. En la app, elegí carpetas o fotos, tocá **Copiar** o **Cortar** y después **Pegar en destino**.
+
+### Opción extra: por Wi‑Fi (sin cable)
+
+Sirve cuando no tenés el cable a mano o Windows no reconoce el iPhone. No necesita los drivers de Apple.
 
 1. Abrí la app en la computadora y tocá **Recibir por Wi‑Fi** en el menú de la izquierda (o el botón «¿Sin cable o el iPhone no aparece?»).
 2. Si Windows pregunta si permitís el acceso a la red, elegí **Permitir** en redes privadas.
@@ -36,18 +46,11 @@ Detalles útiles:
 - Si el iPhone no abre la página, revisá que la computadora y el iPhone estén en la misma red y que no sea una red de invitados (esas suelen aislar los equipos). Si aparecen varias direcciones, probá con la otra.
 - Para apagar la recepción, tocá **Dejar de recibir**.
 
-### De la computadora al iPhone
+### De la computadora al iPhone (por Wi‑Fi)
 
 1. En **Recibir por Wi‑Fi**, tocá **Mandar al teléfono…** y elegí fotos o videos de la PC.
 2. En la página que tenés abierta en el iPhone aparecen en «De la computadora al iPhone» (se actualiza sola).
 3. **Fotos:** mantené apretada la foto y tocá **Agregar a Fotos**. **Videos:** tocá **Bajar**; quedan en Archivos › Descargas, y desde ahí Compartir › **Guardar video** los pasa a Fotos.
-
-### Opción 2: por cable
-
-1. Conectá el iPhone con el cable, desbloquealo y tocá **Confiar** cuando pregunte «¿Confiar en esta computadora?».
-2. Si Windows no lo reconoce, instalá **Dispositivos Apple** (Apple Devices) desde Microsoft Store.
-3. Recomendado: en el iPhone, en **Ajustes › Fotos › Transferir a Mac o PC**, elegí **Mantener originales**. Así se evitan errores de copia.
-4. Las fotos que están solo en iCloud no aparecen por cable: descargalas antes al iPhone o usá la opción por Wi‑Fi.
 
 ### Fotos HEIC
 
