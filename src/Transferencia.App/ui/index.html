@@ -152,6 +152,7 @@ section::-webkit-scrollbar-thumb,.wifi::-webkit-scrollbar-thumb,.wlist::-webkit-
 .fcard:nth-child(2){animation-delay:.04s}.fcard:nth-child(3){animation-delay:.08s}.fcard:nth-child(4){animation-delay:.12s}.fcard:nth-child(5){animation-delay:.16s}.fcard:nth-child(n+6){animation-delay:.2s}
 @keyframes in{from{opacity:0;transform:translateY(10px) scale(.98)}}
 .fcard:hover{transform:translateY(-4px);border-color:#ff4d6d40;box-shadow:0 20px 40px -12px #000c,0 0 0 1px #ff4d6d14}
+.fcard:focus-visible,.item:focus-visible{border-radius:20px}
 .fcard.sel{border-color:transparent;box-shadow:0 0 0 2px var(--acc2),0 18px 44px -10px #e5173f66}
 .mos{height:150px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:4px;position:relative;border-radius:14px;overflow:hidden}
 .mos div:first-child{grid-row:span 2}
@@ -230,7 +231,7 @@ section::-webkit-scrollbar-thumb,.wifi::-webkit-scrollbar-thumb,.wlist::-webkit-
 .float{position:absolute;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.9,.3,1.2);background:linear-gradient(180deg,#26232ff0,#1a1822f0);backdrop-filter:blur(18px);border:1px solid var(--line2);border-radius:20px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 24px 60px -10px #000,inset 0 1px 0 #ffffff12;white-space:nowrap;z-index:5;max-width:calc(100% - 32px)}
 .float.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .float:not(.idle){box-shadow:0 24px 60px -10px #000,0 0 0 1px #ff4d6d33,0 0 40px -10px #e5173f66,inset 0 1px 0 #ffffff12}
-.float .info{font-size:13px;margin-right:8px;min-width:0}
+.float .info{font-size:13px;margin-right:8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .float .info b{font:700 18px/1 var(--display);margin-right:2px}
 .float .info b:not(:empty){background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .float.idle .info{color:var(--mut)}
@@ -489,14 +490,14 @@ const isCut=id=>!!S.clip&&S.clip.mode==='move'&&S.clip.ids.has(id);
 /* ---------- dibujo ---------- */
 function card(f,i){
   const pv=[0,1,2].map(k=>`<div class="ph" style="--g:${g(i+k*3)}">${f.preview[k]?img(f.preview[k]):''}</div>`).join('');
-  return `<div class="fcard ${S.sel.has(f.id)?'sel':''} ${isCut(f.id)?'cut':''}" data-i="${i}">
+  return `<div class="fcard ${S.sel.has(f.id)?'sel':''} ${isCut(f.id)?'cut':''}" data-i="${i}" tabindex="0" role="button" aria-label="Elegir la carpeta ${esc(f.name)}">
     <div class="ck">${ico('check')}</div><div class="mos">${pv}<span class="szb">${fmt(f.bytes)}</span></div>
     <div class="fbody"><div class="fname">${ico('folder')}<span>${esc(f.name)}</span></div><div class="fpath">${esc(f.path)}</div>
-      <div class="frow"><span class="chip">${ico('photo')}${num(f.photos)}</span><span class="chip">${ico('video')}${num(f.videos)}</span>
+      <div class="frow"><span class="chip" title="Fotos">${ico('photo')}${num(f.photos)}</span><span class="chip" title="Videos">${ico('video')}${num(f.videos)}</span>
       <button class="open" data-open="1" title="Abrir carpeta" aria-label="Abrir carpeta ${esc(f.name)}">Abrir${ico('arrow')}</button></div></div></div>`;
 }
 function fileItem(x,i){
-  return `<div class="item ${S.sel.has(x.id)?'sel':''} ${isCut(x.id)?'cut':''}" data-i="${i}"><div class="ck">${ico('check')}</div>
+  return `<div class="item ${S.sel.has(x.id)?'sel':''} ${isCut(x.id)?'cut':''}" data-i="${i}" tabindex="0" role="button" aria-label="Elegir ${esc(x.name)}"><div class="ck">${ico('check')}</div>
     ${x.kind==='video'?`<div class="play"><span>${ico('play')}</span></div>`:''}
     <div class="th ph" style="--g:${g(i)}">${img(x.id)}</div>
     <div class="nm" title="${esc(x.name)}">${esc(x.name)}</div><div class="sz">${fmt(x.bytes)}</div></div>`;
