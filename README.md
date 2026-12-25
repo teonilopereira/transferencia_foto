@@ -32,7 +32,7 @@ Cuando se publique una versión con etiqueta (por ejemplo `v1.1.0`), los dos arc
 
 Sirve cuando no tenés el cable a mano o Windows no reconoce el iPhone. No necesita los drivers de Apple.
 
-1. Abrí la app en la computadora y tocá **Recibir por Wi‑Fi** en el menú de la izquierda (o el botón «¿Sin cable o el iPhone no aparece?»).
+1. Abrí la app en la computadora y tocá **Recibir por Wi‑Fi** en el menú de la izquierda (o en el enlace «Pasá las fotos por Wi‑Fi» de la pantalla de conexión).
 2. Si Windows pregunta si permitís el acceso a la red, elegí **Permitir** en redes privadas.
 3. Con el iPhone conectado a la **misma red Wi‑Fi**, abrí la Cámara y apuntá al código QR. También podés escribir en Safari la dirección que aparece debajo del código.
 4. En el iPhone tocá **Elegir fotos y videos**, marcá fotos, videos o Live Photos y tocá **Agregar**.
